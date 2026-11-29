@@ -71,6 +71,7 @@ function TrackedLevelHistory({ levelId }) {
 
 export function DemonModal({
   demon,
+  backLabel = "Back to Demon List",
   onClose,
   onPrev,
   onNext,
@@ -174,7 +175,7 @@ export function DemonModal({
         <div className="modal-page-nav">
           <button className="modal-back-link" onClick={onClose} type="button">
             <ChevronLeft size={18} />
-            Back to Demon List
+            {backLabel}
           </button>
         </div>
 

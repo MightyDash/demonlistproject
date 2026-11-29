@@ -18,7 +18,7 @@ function hashDateKey(value) {
   return Array.from(value).reduce((hash, character) => ((hash * 31) + character.charCodeAt(0)) >>> 0, 0);
 }
 
-export function CollectionsPage({ demons, packs = [], selectedPackSlug = "", dataReady = true, onOpenPack, onClosePack }) {
+export function CollectionsPage({ demons, packs = [], selectedPackSlug = "", dataReady = true, demonDetailOpen = false, onOpenPack, onClosePack }) {
   const [copied, setCopied] = useState(false);
   const [copiedPackLevelId, setCopiedPackLevelId] = useState("");
   const demonsById = useMemo(() => new Map(demons.map(demon => [String(demon.id), demon])), [demons]);
@@ -34,13 +34,13 @@ export function CollectionsPage({ demons, packs = [], selectedPackSlug = "", dat
   }, [demons]);
 
   useEffect(() => {
-    if (!selectedPackSlug) return undefined;
+    if (!selectedPackSlug || demonDetailOpen) return undefined;
     const closeOnEscape = event => {
       if (event.key === "Escape") onClosePack?.();
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClosePack, selectedPackSlug]);
+  }, [onClosePack, selectedPackSlug, demonDetailOpen]);
 
   async function copyLevelId() {
     if (!demonOfTheDay?.id) return;

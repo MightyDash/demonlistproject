@@ -63,6 +63,21 @@ export function parseDetailRoute(pathname) {
   return null;
 }
 
+export function resolvePageRoute(route, search, detail, returnTo) {
+  if (detail?.type !== "demon" && detail?.type !== "progress") return { route, search };
+
+  if (typeof returnTo === "string" && /^\/(?!\/)/.test(returnTo)) {
+    const queryStart = returnTo.indexOf("?");
+    const origin = normalizeRoute(queryStart < 0 ? returnTo : returnTo.slice(0, queryStart));
+    const originDetail = parseDetailRoute(origin);
+    if (origin !== ROUTES.notFound && (!originDetail || originDetail.type === "collection")) {
+      return { route: origin, search: queryStart < 0 ? "" : returnTo.slice(queryStart) };
+    }
+  }
+
+  return { route: detail.type === "progress" ? ROUTES.progress : ROUTES.home, search };
+}
+
 export function packSlug(pack) {
   const name = String(pack?.name || pack?.id || "pack")
     .trim()

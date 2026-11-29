@@ -16,7 +16,7 @@ import { StatisticsPage } from "./components/StatisticsPage.jsx";
 import { TimelinePage } from "./components/TimelineModal.jsx";
 import { buildHistoricalRanking, comparePlacements, demonDurationSortValue, isInProgressDemon, normalizeDemon, segmentForPlacement } from "./demonUtils.js";
 import { requestJson } from "./api.js";
-import { normalizeRoute, packSlug, parseDetailRoute, parseTimelineRoute, ROUTES } from "./routeUtils.js";
+import { normalizeRoute, packSlug, parseDetailRoute, parseTimelineRoute, resolvePageRoute, ROUTES } from "./routeUtils.js";
 import { matchesAttemptsFilter, pickRandomResult } from "./searchUtils.js";
 import { buildSharedFilterSearch, parseSharedFilters } from "./sharedUrlUtils.js";
 import { matchesTierFilter } from "./tierFilterUtils.js";
@@ -110,7 +110,6 @@ export default function App() {
   const [difficulty, setDifficulty] = useState("all");
   const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [segment, setSegment] = useState("all");
-  const [selected, setSelected] = useState(null);
   const [yearView, setYearView] = useState("all");
   const [durationSort, setDurationSort] = useState("longest");
   const [levelIdSort, setLevelIdSort] = useState("newest");
@@ -129,6 +128,7 @@ export default function App() {
   const [requestView, setRequestView] = useState(false);
   const [progressView, setProgressView] = useState(false);
   const [collectionsView, setCollectionsView] = useState(false);
+  const [pageRoute, setPageRoute] = useState(ROUTES.home);
   const [progressCategory, setProgressCategory] = useState("all");
   const [historyView, setHistoryView] = useState(false);
   const [statisticsView, setStatisticsView] = useState(false);
@@ -157,19 +157,22 @@ export default function App() {
   function applyRoute(pathname, search = "") {
     const route = normalizeRoute(pathname);
     const detail = parseDetailRoute(route);
-    const isProgressRoute = route === ROUTES.progress || detail?.type === "progress";
-    const isCollectionsRoute = route === ROUTES.collections || detail?.type === "collection";
-    const isListRoute = route === ROUTES.home || route === ROUTES.list || detail?.type === "demon";
-    const isTimelineRoute = route === ROUTES.timeline || route.startsWith(`${ROUTES.timeline}/`);
+    const page = resolvePageRoute(route, search, detail, window.history.state?.returnTo);
+    const pageDetail = parseDetailRoute(page.route);
+    const isProgressRoute = page.route === ROUTES.progress;
+    const isCollectionsRoute = page.route === ROUTES.collections || pageDetail?.type === "collection";
+    const isListRoute = page.route === ROUTES.home || page.route === ROUTES.list;
+    const isTimelineRoute = page.route === ROUTES.timeline || page.route.startsWith(`${ROUTES.timeline}/`);
 
-    setRequestView(route === ROUTES.requests);
+    setRequestView(page.route === ROUTES.requests);
     setProgressView(isProgressRoute);
     setCollectionsView(isCollectionsRoute);
+    setPageRoute(page.route);
     setRouteDetail(detail);
     setRouteNotFound(route === ROUTES.notFound);
 
     if (isListRoute || isProgressRoute) {
-      const filters = parseSharedFilters(search, { progress: isProgressRoute });
+      const filters = parseSharedFilters(page.search, { progress: isProgressRoute });
       setQuery(filters.query);
       setDevice(filters.device);
       setDeviceOpen(false);
@@ -182,11 +185,11 @@ export default function App() {
       setTierFilter(filters.tierFilter);
       setProgressCategory(filters.progressCategory);
     }
-    setHistoryView(route === ROUTES.history);
-    setStatisticsView(route === ROUTES.statistics);
-    setFinderView(route === ROUTES.finder);
+    setHistoryView(page.route === ROUTES.history);
+    setStatisticsView(page.route === ROUTES.statistics);
+    setFinderView(page.route === ROUTES.finder);
     setTimelineView(isTimelineRoute);
-    setTimelineRoute(parseTimelineRoute(route));
+    setTimelineRoute(parseTimelineRoute(page.route));
   }
 
   function navigateTo(pathname, { replace = false, state = {}, search = "" } = {}) {
@@ -642,29 +645,26 @@ export default function App() {
       }));
   }, [demons, query, device, difficulty, segment, yearView, futureListIds, durationSort, levelIdSort, tierFilter, progressCategory]);
 
-  const currentIndex = useMemo(() => {
-    if (!selected) return -1;
-    return filtered.findIndex(
-      d => d.id === selected.id && d.name === selected.name
-    );
-  }, [selected, filtered]);
-
-  const routeDemonTarget = useMemo(() => {
+  const selected = useMemo(() => {
     if (!routeDetail || routeDetail.type === "collection") return null;
     const matchingDemon = demons.find(demon => String(demon.id || "") === String(routeDetail.id || ""));
     if (routeDetail.type === "progress" && matchingDemon && !isInProgressDemon(matchingDemon)) return null;
     return matchingDemon || null;
   }, [demons, routeDetail]);
 
-  useEffect(() => {
-    setSelected(routeDemonTarget);
-  }, [routeDemonTarget]);
+  const archiveOrigin = pageRoute === ROUTES.home || pageRoute === ROUTES.list;
+  const currentIndex = selected && archiveOrigin ? filtered.findIndex(demon => demon.id === selected.id) : -1;
+  const detailBackLabel = progressView ? "Back to Progress Tracker"
+    : timelineView ? "Back to Timeline"
+    : statisticsView ? "Back to Statistics"
+    : collectionsView ? "Back to Collections"
+    : "Back to Demon List";
 
   const detailRouteMissing = Boolean(
     routeDetail &&
     routeDetail.type !== "collection" &&
     ["live", "mock", "error"].includes(source) &&
-    !routeDemonTarget
+    !selected
   );
 
   const displayedDemons = useMemo(() => {
@@ -913,7 +913,7 @@ export default function App() {
           message={detailRouteMissing
             ? "This demon may have been removed, or this shared link contains an invalid level ID."
             : "This shared link is invalid or the page is no longer available."}
-          onBack={() => navigateTo(ROUTES.home, { replace: true })}
+          onBack={() => closeRouteDetail(routeDetail?.type === "progress" ? ROUTES.progress : ROUTES.home)}
         />
       ) : requestView ? (
         <>
@@ -941,7 +941,8 @@ export default function App() {
         <CollectionsPage
           demons={demons}
           packs={packs}
-          selectedPackSlug={routeDetail?.type === "collection" ? routeDetail.slug : ""}
+          selectedPackSlug={parseDetailRoute(pageRoute)?.slug || ""}
+          demonDetailOpen={Boolean(selected)}
           dataReady={["live", "mock", "error"].includes(source)}
           onOpenPack={openPackDetail}
           onClosePack={() => closeRouteDetail(ROUTES.collections)}
@@ -960,6 +961,7 @@ export default function App() {
           routeMonth={timelineRoute.month}
           routeOverview={timelineRoute.overview}
           routeCompare={timelineRoute.compare}
+          demonDetailOpen={Boolean(selected)}
           onSelectDemon={openDemonDetail}
           onOpenMonth={(year, month) => navigateTo(`${ROUTES.timeline}/${year}/${month}`)}
           onSelectYear={year => navigateTo(`${ROUTES.timeline}/${year}`)}
@@ -971,16 +973,17 @@ export default function App() {
         <ProgressTrackerPage demons={demons} activeFilter={progressCategory} onFilterChange={setProgressCategory} onSelectDemon={openProgressDetail} projectedPlacements={projectedFuturePlacements} />
       ) : demonListContent}
 
-      {selected && progressView && isInProgressDemon(selected) ? (
+      {selected && routeDetail?.type === "progress" ? (
         <ProgressDemonDetail demon={selected} onClose={() => closeRouteDetail(ROUTES.progress)} />
       ) : selected && (
         <DemonModal
           demon={selected}
+          backLabel={detailBackLabel}
           onClose={() => closeRouteDetail(ROUTES.home)}
           onPrev={goToPrev}
           onNext={goToNext}
           hasPrev={currentIndex > 0}
-          hasNext={currentIndex < filtered.length - 1}
+          hasNext={currentIndex >= 0 && currentIndex < filtered.length - 1}
           isCommunityRequested={communityRequestedIds.has(String(selected.id || "").trim())}
         />
       )}

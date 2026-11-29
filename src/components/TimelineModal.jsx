@@ -458,6 +458,7 @@ export function TimelinePage({
   routeMonth,
   routeOverview = false,
   routeCompare = false,
+  demonDetailOpen = false,
   onSelectDemon,
   onOpenMonth,
   onSelectYear,
@@ -516,7 +517,7 @@ export function TimelinePage({
   const maxMonthlyCount = Math.max(1, ...(selectedYearData?.months || []).map(month => month.demons.length));
 
   useEffect(() => {
-    if (!isMonthPage || !onOpenMonth) return undefined;
+    if (!isMonthPage || !onOpenMonth || demonDetailOpen) return undefined;
 
     function handleMonthArrowKeys(event) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -541,6 +542,7 @@ export function TimelinePage({
     window.addEventListener("keydown", handleMonthArrowKeys);
     return () => window.removeEventListener("keydown", handleMonthArrowKeys);
   }, [
+    demonDetailOpen,
     isMonthPage,
     nextMonth?.slug,
     nextMonth?.year,
