@@ -11109,7 +11109,7 @@ textarea:focus-visible {
   .timeline-desktop-plot {
     --timeline-face-size: clamp(26px, 3.3vw, 62px);
     position: relative;
-    height: clamp(230px, calc(100svh - 490px), 540px);
+    height: clamp(200px, calc(100svh - 550px), 540px);
     margin: 48px 0 34px 32px;
     border-left: 1px solid rgba(210, 197, 237, .42);
   }
