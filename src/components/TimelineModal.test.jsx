@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TimelinePage } from "./TimelineModal.jsx";
 
@@ -81,11 +81,51 @@ describe("TimelinePage", () => {
   });
 
   it("shows the hardest demon on non-empty month cards", () => {
-    renderTimeline({ routeYear: 2025 });
+    const { container } = renderTimeline({ routeYear: 2025 });
+    const mobileHighlights = within(container.querySelector(".timeline-mobile-months"));
 
-    expect(screen.getByLabelText("Hardest demon: Exact Month Demon")).toBeInTheDocument();
-    expect(screen.getByLabelText("Hardest difficulty: Insane Demon")).toBeInTheDocument();
-    expect(screen.getAllByText("Exact Month Demon")).toHaveLength(1);
+    expect(mobileHighlights.getByLabelText("Hardest demon: Exact Month Demon")).toBeInTheDocument();
+    expect(mobileHighlights.getByLabelText("Hardest difficulty: Insane Demon")).toBeInTheDocument();
+    expect(mobileHighlights.getAllByText("Exact Month Demon")).toHaveLength(1);
+  });
+
+  it("uses the desktop bars to navigate months and keeps the existing year actions", () => {
+    const onOpenMonth = vi.fn();
+    const onOpenYearOverview = vi.fn();
+    const onOpenYearComparison = vi.fn();
+    const onSelectYear = vi.fn();
+    const demons = [
+      ...timelineDemons,
+      { ...timelineDemons[1], id: "5", name: "Harder June Demon", tier: 20, difficulty: "Extreme Demon" },
+      { ...timelineDemons[1], id: "6", name: "July Demon", date: "02/07/2025" }
+    ];
+    renderTimeline({ demons, routeYear: 2025, onOpenMonth, onOpenYearComparison, onOpenYearOverview, onSelectYear });
+
+    const region = screen.getByRole("region", { name: "2025 desktop activity by month" });
+    const chart = within(region);
+    const june = chart.getByRole("button", { name: "June: 2 demons · Harder June Demon" });
+    const july = chart.getByRole("button", { name: "July: 1 demon · July Demon" });
+    const january = chart.getByText("Jan");
+    const december = chart.getByText("Dec");
+    expect(january).toBeInTheDocument();
+    expect(december).toBeInTheDocument();
+    expect(region.querySelectorAll(".timeline-desktop-month")).toHaveLength(12);
+    expect(chart.getAllByRole("button")).toHaveLength(2);
+    expect(parseFloat(june.style.height)).toBeCloseTo(2 * parseFloat(july.style.height));
+    expect(june.querySelector("img")).toHaveAttribute("src", "/difficulties/extreme_demon.png");
+    expect(chart.queryByText("Extreme Demon")).not.toBeInTheDocument();
+    expect(region.querySelector(".lucide-crown")).not.toBeInTheDocument();
+    fireEvent.click(june);
+    expect(onOpenMonth).toHaveBeenCalledWith(2025, "june");
+
+    const compare = screen.getByRole("button", { name: "Compare Years" });
+    expect(compare.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(compare);
+    fireEvent.click(screen.getByRole("button", { name: "Year Overview" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
+    expect(onOpenYearComparison).toHaveBeenCalledOnce();
+    expect(onOpenYearOverview).toHaveBeenCalledWith(2025);
+    expect(onSelectYear).toHaveBeenCalledWith(2024);
   });
 
   it("shows all month demons in the year overview without year-only entries", () => {

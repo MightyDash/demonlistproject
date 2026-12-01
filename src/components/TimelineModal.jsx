@@ -89,6 +89,66 @@ function getDifficultyFace(difficulty) {
   return DIFFICULTY_FACE_BY_NAME[normalizedDifficulty] || "";
 }
 
+function getActivityAxis(peak) {
+  const roughStep = Math.max(1, peak / 6);
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const step = [1, 2, 5, 10].map(factor => factor * magnitude).find(value => value >= roughStep);
+  const intervals = Math.floor(peak / step) + 1;
+  return {
+    maximum: intervals * step,
+    ticks: Array.from({ length: intervals + 1 }, (_, index) => index * step)
+  };
+}
+
+function DesktopYearActivity({ yearData, onOpenMonth }) {
+  const { year, months, exactDemons } = yearData;
+  const { maximum, ticks } = getActivityAxis(Math.max(...months.map(month => month.demons.length)));
+
+  return (
+    <section className="timeline-desktop-activity" aria-label={`${year} desktop activity by month`}>
+      <header className="timeline-desktop-activity-header">
+        <div><p>Year activity</p><h3>{year} Activity</h3></div>
+        <b>{pluralizeDemons(exactDemons.length)}</b>
+      </header>
+      <div className="timeline-desktop-plot">
+        {ticks.map(tick => (
+          <div className="timeline-desktop-tick" key={tick} style={{ bottom: `${tick / maximum * 100}%` }} aria-hidden="true">
+            <span>{tick}</span>
+          </div>
+        ))}
+        <div className="timeline-desktop-columns">
+          {months.map(month => {
+            const count = month.demons.length;
+            const hardest = getHardestMonthlyDemon(month.demons);
+            const name = hardest?.name;
+            const face = getDifficultyFace(hardest?.difficulty);
+            const summary = `${month.name}: ${pluralizeDemons(count)}${name ? ` · ${name}` : ""}`;
+
+            return (
+              <div className="timeline-desktop-column" key={month.slug}>
+                {count ? (
+                  <button
+                    className="timeline-desktop-bar"
+                    type="button"
+                    aria-label={summary}
+                    title={summary}
+                    style={{ height: `${count / maximum * 100}%` }}
+                    onClick={() => onOpenMonth?.(year, month.slug)}
+                  >
+                    {name && <span className="timeline-desktop-bar-name">{name}</span>}
+                    {face && <img className="timeline-desktop-bar-face" src={face} alt="" />}
+                  </button>
+                ) : <span className="timeline-desktop-empty-bar" title={summary} />}
+                <span className="timeline-desktop-month">{month.name.slice(0, 3)}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function getAdjacentTimelineMonth(timeline, activeYear, activeMonthSlug, direction) {
   const months = timeline.flatMap(yearData =>
     yearData.months.map(month => ({
@@ -686,7 +746,7 @@ export function TimelinePage({
   }
 
   return (
-    <section className="timeline-page">
+    <section className="timeline-page timeline-landing-page">
       <div className="timeline-header">
         <span className="timeline-icon"><CalendarDays size={24} /></span>
         <div>
@@ -791,6 +851,8 @@ export function TimelinePage({
           </button>
         </div>
       </div>
+
+      <DesktopYearActivity yearData={selectedYearData} onOpenMonth={onOpenMonth} />
 
       <div className="timeline-month-grid">
         {selectedYearData.months.map(month => {
