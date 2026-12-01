@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import {
   BarChart3,
   CalendarDays,
@@ -8,7 +8,7 @@ import {
   Trophy
 } from "lucide-react";
 import { formatNumber, formatTier } from "../demonUtils.js";
-import { buildDemonStatistics, STATISTICS_DIFFICULTIES } from "../statisticsUtils.js";
+import { STATISTICS_DIFFICULTIES } from "../statisticsUtils.js";
 
 function Difference({ value, suffix = "" }) {
   const numericValue = Number(value || 0);
@@ -20,8 +20,7 @@ function Difference({ value, suffix = "" }) {
   );
 }
 
-export function StatisticsPage({ demons, onSelectDemon }) {
-  const statistics = useMemo(() => buildDemonStatistics(demons), [demons]);
+export function StatisticsPage({ statistics, onSelectDemon }) {
   const latestYear = statistics.latestYear;
 
   return (

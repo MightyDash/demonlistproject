@@ -36,7 +36,7 @@ export function normalizeDemon(row) {
     date: dateLabel,
     dateYear,
     tier: Number(row.tier ?? row.Tier ?? 0),
-    tierChange: Number(row.tierChange ?? row["Tier +/-"] ?? row.tier_change ?? 0),
+    tierChange: Number(String(row.tierChange ?? row["Tier +/-"] ?? row.tier_change ?? 0).replace(",", ".")),
     twoPlayerMode: row.twoPlayerMode === "solo" || row.twoPlayerMode === "two-player"
       ? row.twoPlayerMode
       : "standard",
@@ -84,6 +84,13 @@ export function formatDateLabel(value) {
 
 export function placementNumber(placement) {
   return parsePlacementNumber(placement);
+}
+
+export function placementTrend(placement) {
+  const label = String(placement || "");
+  if (label.includes("\u25b2")) return "up";
+  if (label.includes("\u25bc")) return "down";
+  return "";
 }
 
 export function placementSortValue(placement) {

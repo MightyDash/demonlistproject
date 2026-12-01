@@ -185,6 +185,7 @@ describe("DemonListContent", () => {
     const setYearView = vi.fn();
     renderContent({ setYearView });
 
+    fireEvent.click(screen.getByRole("button", { name: /Year: 2026/ }));
     fireEvent.click(screen.getByRole("button", { name: "2018" }));
     expect(setYearView).toHaveBeenCalledWith("2018");
   });

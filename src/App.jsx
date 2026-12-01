@@ -19,6 +19,7 @@ import { requestJson } from "./api.js";
 import { normalizeRoute, packSlug, parseDetailRoute, parseTimelineRoute, resolvePageRoute, ROUTES } from "./routeUtils.js";
 import { matchesAttemptsFilter, pickRandomResult } from "./searchUtils.js";
 import { buildSharedFilterSearch, parseSharedFilters } from "./sharedUrlUtils.js";
+import { buildDemonStatistics } from "./statisticsUtils.js";
 import { matchesTierFilter } from "./tierFilterUtils.js";
 
 const DEFAULT_SITE_VERSION = "v0.62";
@@ -30,6 +31,8 @@ const DEFAULT_SITE_CHANGELOG = [
 ];
 const DEMON_DATA_CACHE_KEY = "moiks_demon_list_data_v1";
 const MOBILE_MEDIA_QUERY = "(max-width: 640px)";
+const DESKTOP_MEDIA_QUERY = "(min-width: 981px)";
+const DESKTOP_LIST_VIEW_KEY = "moiks_demon_list_desktop_view";
 const MOBILE_DEMON_BATCH_SIZE = 24;
 
 function initialConnectionIssue() {
@@ -40,6 +43,14 @@ function initialConnectionIssue() {
 
 function getInitialMobileView() {
   return typeof window !== "undefined" && window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+}
+
+function readDesktopListView() {
+  try {
+    return window.localStorage.getItem(DESKTOP_LIST_VIEW_KEY) === "sheet" ? "sheet" : "banner";
+  } catch {
+    return "banner";
+  }
 }
 
 function rowsFromDemonPayload(payload) {
@@ -124,7 +135,9 @@ export default function App() {
   const [monthlyHighlightStyles, setMonthlyHighlightStyles] = useState(() => initialDemonData?.monthlyHighlightStyles || []);
   const [packs, setPacks] = useState(() => initialDemonData?.packs || []);
   const [isMobileView, setIsMobileView] = useState(getInitialMobileView);
-  const [viewMode, setViewMode] = useState(() => getInitialMobileView() ? "grid" : "banner");
+  const [isDesktopView, setIsDesktopView] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP_MEDIA_QUERY).matches);
+  const [desktopListView, setDesktopListView] = useState(readDesktopListView);
+  const viewMode = isMobileView ? "grid" : isDesktopView && yearView !== "future" && yearView !== "progress" ? desktopListView : "banner";
   const [requestView, setRequestView] = useState(false);
   const [progressView, setProgressView] = useState(false);
   const [collectionsView, setCollectionsView] = useState(false);
@@ -365,12 +378,19 @@ export default function App() {
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
     const updateMobileView = () => setIsMobileView(mediaQuery.matches);
+    const updateDesktopView = () => setIsDesktopView(desktopQuery.matches);
 
     updateMobileView();
+    updateDesktopView();
     mediaQuery.addEventListener("change", updateMobileView);
+    desktopQuery.addEventListener("change", updateDesktopView);
 
-    return () => mediaQuery.removeEventListener("change", updateMobileView);
+    return () => {
+      mediaQuery.removeEventListener("change", updateMobileView);
+      desktopQuery.removeEventListener("change", updateDesktopView);
+    };
   }, []);
 
   useEffect(() => {
@@ -393,10 +413,17 @@ export default function App() {
     setVisibleDemonCount(MOBILE_DEMON_BATCH_SIZE);
   }, [query, difficulty, segment, yearView, tierFilter, viewMode, isMobileView]);
 
-  useEffect(() => {
-    const responsiveView = isMobileView ? "grid" : "banner";
-    if (viewMode !== responsiveView) setViewMode(responsiveView);
-  }, [isMobileView, viewMode]);
+  function changeDesktopListView(mode) {
+    setDesktopListView(mode);
+    try {
+      window.localStorage.setItem(DESKTOP_LIST_VIEW_KEY, mode);
+    } catch {
+      // The selected view still applies for this visit.
+    }
+  }
+
+  const needsStatistics = statisticsView || viewMode === "sheet";
+  const statistics = useMemo(() => needsStatistics ? buildDemonStatistics(demons) : null, [demons, needsStatistics]);
 
   async function loadDemonData({ silent = false } = {}) {
     if (!SHEET_API_URL) {
@@ -864,7 +891,11 @@ export default function App() {
       tierFilter={tierFilter}
       setTierFilter={setTierFilter}
       viewMode={viewMode}
-      setViewMode={setViewMode}
+      setViewMode={changeDesktopListView}
+      showViewSelector={isDesktopView}
+      classicCount={statistics?.total}
+      allDemons={demons}
+      timelineEntries={timelineEntries}
       filtered={displayedDemons}
       totalCount={filtered.length}
       hasMoreDemons={hasMoreDemons}
@@ -874,7 +905,6 @@ export default function App() {
       demonListError={demonListError}
       onRetryDemonList={() => loadDemonData()}
       progressTrackerView={progressView}
-      isMobileView={isMobileView}
       futureListIds={futureListIds}
       communityRequestedIds={communityRequestedIds}
     />
@@ -948,7 +978,7 @@ export default function App() {
           onClosePack={() => closeRouteDetail(ROUTES.collections)}
         />
       ) : statisticsView ? (
-        <StatisticsPage demons={demons} onSelectDemon={openDemonDetail} />
+        <StatisticsPage statistics={statistics} onSelectDemon={openDemonDetail} />
       ) : finderView ? (
         <DemonFinderPage />
       ) : timelineView ? (

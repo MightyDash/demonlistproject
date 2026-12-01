@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App.jsx";
 import { requestJson } from "./api.js";
@@ -8,7 +8,7 @@ vi.mock("./api.js", () => ({ requestJson: vi.fn() }));
 
 const demons = [
   { id: "4706930", name: "Supersonic", placement: "#8", status: "COMPLETED", wasTracked: true, date: "22/06/2025" },
-  { id: "234", name: "July Demon", placement: "#9", status: "COMPLETED", date: "12/07/2025" },
+  { id: "234", name: "July Demon", placement: "#9 ▲", tierChange: "+0,01", status: "COMPLETED", date: "12/07/2025" },
   { id: "345", name: "Still tracking", status: "IN PROGRESS", progressCategory: "ON HOLD", progressPercent: 45 }
 ];
 
@@ -83,4 +83,47 @@ it("keeps normal shared links opening on the Demon List", async () => {
   expect(await screen.findByRole("heading", { level: 2, name: "Supersonic" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Back to Demon List" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Next demon" })).toBeInTheDocument();
+});
+
+it("shares the completed archive, existing filters and details with a persistent desktop Sheet View", async () => {
+  const matchMedia = window.matchMedia;
+  matchMedia.mockImplementation(query => ({
+    matches: query === "(min-width: 981px)",
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn()
+  }));
+  const app = render(<App />);
+  const search = screen.getByRole("searchbox");
+  await screen.findByText("2 demons shown");
+  expect(screen.getByRole("button", { name: /July Demon/ })).toBeInTheDocument();
+
+  fireEvent.change(search, { target: { value: "July" } });
+  fireEvent.click(screen.getByRole("button", { name: "Sheet View" }));
+  const table = screen.getByRole("table", { name: /List completed demons/ });
+  expect(within(table).getAllByRole("columnheader").map(cell => cell.textContent)).toEqual([
+    "Placement", "Demon", "Creator", "ID", "Difficulty", "Attempts", "Year", "Tier", "Tier +/-"
+  ]);
+  expect(within(table).getByText("▲")).toHaveAttribute("data-trend", "up");
+  expect(within(table).getByText("+0,01")).toHaveAttribute("data-trend", "up");
+  expect(within(table).queryByText("Supersonic")).not.toBeInTheDocument();
+  expect(search).toHaveValue("July");
+  expect(screen.getByText("Classic Demons")).toHaveTextContent("2 Classic Demons");
+
+  fireEvent.change(search, { target: { value: "" } });
+  expect(within(table).getByText("Supersonic")).toBeInTheDocument();
+  expect(within(table).queryByText("Still tracking")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Year: 2026/ }));
+  fireEvent.click(screen.getByRole("button", { name: "2025" }));
+  expect(screen.getByText("First 2025 Demon").nextElementSibling).toHaveTextContent("Supersonic (8)");
+  expect(screen.getByText("Last 2025 Demon").nextElementSibling).toHaveTextContent("July Demon (9)");
+  fireEvent.click(within(table).getByRole("button", { name: "July Demon" }));
+  expect(screen.getByRole("heading", { name: "July Demon", level: 2 })).toBeInTheDocument();
+
+  app.unmount();
+  window.history.replaceState({}, "", "/");
+  render(<App />);
+  expect(await screen.findByRole("table", { name: /List completed demons/ })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Banner View" }));
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /July Demon/ })).toBeInTheDocument();
 });

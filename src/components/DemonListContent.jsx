@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Clock3, Info, Search, SlidersHorizontal, X } from "lucide-react";
 import { DeviceLabel } from "./DeviceLabel.jsx";
-import { difficultyClass, formatDemonDuration, formatNumber, formatTier, isInProgressDemon } from "../demonUtils.js";
+import { DemonSheetView } from "./DemonSheetView.jsx";
+import { difficultyClass, formatDemonDuration, formatNumber, formatTier, isInProgressDemon, placementTrend } from "../demonUtils.js";
 import { DEVICE_OPTIONS } from "../deviceUtils.js";
 
 function displayPlacement(value) {
@@ -33,6 +34,10 @@ export function DemonListContent({
   setTierFilter = () => {},
   viewMode,
   setViewMode,
+  showViewSelector = false,
+  classicCount,
+  allDemons,
+  timelineEntries,
   filtered,
   totalCount = filtered.length,
   hasMoreDemons,
@@ -42,7 +47,6 @@ export function DemonListContent({
   demonListError,
   onRetryDemonList,
   progressTrackerView = false,
-  isMobileView = false,
   futureListIds = [],
   communityRequestedIds = new Set()
 }) {
@@ -178,7 +182,6 @@ export function DemonListContent({
     setDurationSort("longest");
     setLevelIdSort("newest");
     setTierFilter("");
-    setViewMode(isMobileView ? "grid" : "banner");
   }
 
   function handleOpenKey(event, demon) {
@@ -190,10 +193,8 @@ export function DemonListContent({
   function placementTrendClass(demon) {
     if (isProgressView || isFutureView || demon.historicalPlacement) return "";
 
-    const placement = String(demon.placement || "");
-    if (placement.includes("\u25b2")) return "placement-moved-up";
-    if (placement.includes("\u25bc")) return "placement-moved-down";
-    return "";
+    const trend = placementTrend(demon.placement);
+    return trend ? `placement-moved-${trend}` : "";
   }
 
   return (
@@ -465,6 +466,14 @@ export function DemonListContent({
               )}
             </span>
             <div className="list-status-links">
+              {showViewSelector && !isProgressView && (
+                <div className="demon-view-selector" role="group" aria-label="Demon List view">
+                  <button type="button" aria-pressed={viewMode === "banner"} onClick={() => setViewMode("banner")}>Banner View</button>
+                  <button type="button" aria-pressed={viewMode === "sheet"} disabled={isFutureView}
+                    title={isFutureView ? "Sheet View is available for completed demons." : undefined}
+                    onClick={() => setViewMode("sheet")}>Sheet View</button>
+                </div>
+              )}
               {!progressTrackerView && apiLatestDemon && (
                 <button className="latest-link" onClick={onLatestDemonClick} type="button">
                   Latest: {apiLatestDemon}
@@ -484,7 +493,16 @@ export function DemonListContent({
             </div>
           )}
     
-              {viewMode === "list" ? (
+              {viewMode === "sheet" ? (
+                <DemonSheetView
+                  demons={filtered}
+                  allDemons={allDemons}
+                  classicCount={classicCount}
+                  timelineEntries={timelineEntries}
+                  year={Number(mainYearOptions.find(([value]) => value === yearView)?.[1] || mainYearOptions[0][1])}
+                  onSelectDemon={setSelected}
+                />
+              ) : viewMode === "list" ? (
                 <div className="demon-table">
                   <div className="row heading">
                     <div>#</div>
