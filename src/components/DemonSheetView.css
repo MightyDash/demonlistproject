@@ -105,6 +105,21 @@
   .demon-sheet-summary [data-accent="purple"] { color: var(--obs-purple-bright); }
   .demon-sheet-summary [data-accent="red"] { color: #ff7588; }
 
+  .demon-sheet-milestone {
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+    cursor: pointer;
+  }
+
+  .demon-sheet-milestone:hover { color: var(--obs-purple-bright); }
+
   .demon-sheet-scroll {
     max-height: max(240px, calc(100svh - 365px));
     overflow: auto;

@@ -8,7 +8,7 @@ vi.mock("./api.js", () => ({ requestJson: vi.fn() }));
 
 const demons = [
   { id: "4706930", name: "Supersonic", placement: "#8", status: "COMPLETED", wasTracked: true, date: "22/06/2025" },
-  { id: "234", name: "July Demon", placement: "#9 ▲", tierChange: "+0,01", status: "COMPLETED", date: "12/07/2025" },
+  { id: "234", name: "Flurry", placement: "#9 ▲", tierChange: "+0,01", status: "COMPLETED", date: "12/07/2025" },
   { id: "345", name: "Still tracking", status: "IN PROGRESS", progressCategory: "ON HOLD", progressPercent: 45 }
 ];
 
@@ -95,9 +95,9 @@ it("shares the completed archive, existing filters and details with a persistent
   const app = render(<App />);
   const search = screen.getByRole("searchbox");
   await screen.findByText("2 demons shown");
-  expect(screen.getByRole("button", { name: /July Demon/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Flurry/ })).toBeInTheDocument();
 
-  fireEvent.change(search, { target: { value: "July" } });
+  fireEvent.change(search, { target: { value: "Flurry" } });
   fireEvent.click(screen.getByRole("button", { name: "Sheet View" }));
   const table = screen.getByRole("table", { name: /List completed demons/ });
   expect(within(table).getAllByRole("columnheader").map(cell => cell.textContent)).toEqual([
@@ -106,7 +106,7 @@ it("shares the completed archive, existing filters and details with a persistent
   expect(within(table).getByText("▲")).toHaveAttribute("data-trend", "up");
   expect(within(table).getByText("+0,01")).toHaveAttribute("data-trend", "up");
   expect(within(table).queryByText("Supersonic")).not.toBeInTheDocument();
-  expect(search).toHaveValue("July");
+  expect(search).toHaveValue("Flurry");
   expect(screen.getByText("Classic Demons")).toHaveTextContent("2 Classic Demons");
 
   fireEvent.change(search, { target: { value: "" } });
@@ -115,9 +115,20 @@ it("shares the completed archive, existing filters and details with a persistent
   fireEvent.click(screen.getByRole("button", { name: /Year: 2026/ }));
   fireEvent.click(screen.getByRole("button", { name: "2025" }));
   expect(screen.getByText("First 2025 Demon").nextElementSibling).toHaveTextContent("Supersonic (8)");
-  expect(screen.getByText("Last 2025 Demon").nextElementSibling).toHaveTextContent("July Demon (9)");
-  fireEvent.click(within(table).getByRole("button", { name: "July Demon" }));
-  expect(screen.getByRole("heading", { name: "July Demon", level: 2 })).toBeInTheDocument();
+  expect(screen.getByText("Last 2025 Demon").nextElementSibling).toHaveTextContent("Flurry (9)");
+  fireEvent.click(within(table).getByRole("button", { name: "Flurry" }));
+  expect(screen.getByRole("heading", { name: "Flurry", level: 2 })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Back to Demon List" }));
+  await waitFor(() => expect(window.location.pathname).toBe("/"));
+  fireEvent.change(search, { target: { value: "Supersonic" } });
+  expect(within(table).queryByText("Flurry")).not.toBeInTheDocument();
+  const summary = screen.getByRole("complementary", { name: "2025 List information" });
+  const milestone = within(summary).getByRole("button", { name: "Flurry" });
+  expect(milestone.closest("li")).toHaveTextContent(/^200th Demon Flurry$/);
+  fireEvent.click(milestone);
+  expect(window.location.pathname).toBe("/demon/234");
+  expect(screen.getByRole("heading", { name: "Flurry", level: 2 })).toBeInTheDocument();
 
   app.unmount();
   window.history.replaceState({}, "", "/");
@@ -125,5 +136,5 @@ it("shares the completed archive, existing filters and details with a persistent
   expect(await screen.findByRole("table", { name: /List completed demons/ })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Banner View" }));
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /July Demon/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Flurry/ })).toBeInTheDocument();
 });

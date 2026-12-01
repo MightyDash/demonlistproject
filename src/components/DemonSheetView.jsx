@@ -6,20 +6,20 @@ import { TIMELINE_MONTH_SLUGS } from "../routeUtils.js";
 import "./DemonSheetView.css";
 
 const MILESTONES = [
-  ["1st", "Slap Squad II", 387],
-  ["10th", "Deadlocked", 151],
-  ["50th", "Lanthanium", 165],
-  ["150th", "CraZy", 32],
-  ["154th", "Acu", 3, "gold", "61079355"],
-  ["200th", "Flurry", 423],
-  ["250th", "free level", 8],
-  ["300th", "Backstreet Boy", 27, "", "114006382"],
-  ["350th", "To the Grave", 176],
-  ["400th", "cant let go copy", 154],
-  ["413th", "Make It Drop", 2, "purple", "75518661"],
-  ["447th", "Bloodbath", 1, "red", "10565740"],
-  ["450th", "Players", 378],
-  ["500th", "Adventure to Unknown", 115]
+  ["1st", "Slap Squad II"],
+  ["10th", "Deadlocked"],
+  ["50th", "Lanthanium"],
+  ["150th", "CraZy"],
+  ["154th", "Acu", "61079355", "gold"],
+  ["200th", "Flurry"],
+  ["250th", "free level"],
+  ["300th", "Backstreet Boy", "114006382"],
+  ["350th", "To the Grave"],
+  ["400th", "cant let go copy"],
+  ["413th", "Make It Drop", "75518661", "purple"],
+  ["447th", "Bloodbath", "10565740", "red"],
+  ["450th", "Players"],
+  ["500th", "Adventure to Unknown", "125621439"]
 ];
 const PLATFORMER_COUNT = 4;
 const SHEET_FIRST_COMPLETION_IDS = { 2026: "10565740" };
@@ -61,13 +61,13 @@ function getYearEndpoints(demons, timelineEntries, year) {
   };
 }
 
-function SheetSummary({ year, classicCount, allDemons, timelineEntries }) {
+function SheetSummary({ year, classicCount, allDemons, timelineEntries, onSelectDemon }) {
   const { first, last } = useMemo(() => getYearEndpoints(allDemons, timelineEntries, year), [allDemons, timelineEntries, year]);
-  const milestones = useMemo(() => MILESTONES.map(([ordinal, name, savedRank, accent, id]) => {
-    const matches = allDemons.filter(demon => !isInProgressDemon(demon) && (id
+  const milestones = useMemo(() => MILESTONES.map(([ordinal, name, id, accent]) => {
+    const matches = allDemons.filter(demon => demon.id && !isInProgressDemon(demon) && (id
       ? String(demon.id) === id
       : demon.name.trim().toLowerCase() === name.toLowerCase()));
-    return { ordinal, name, accent, rank: (matches.length === 1 && placementNumber(matches[0].placement)) || savedRank };
+    return { ordinal, name, accent, demon: matches.length === 1 ? matches[0] : null };
   }), [allDemons]);
 
   function endpointLabel(demon) {
@@ -90,8 +90,13 @@ function SheetSummary({ year, classicCount, allDemons, timelineEntries }) {
       <div>
         <h3>Milestones</h3>
         <ul>
-          {milestones.map(({ ordinal, name, accent, rank }) => (
-            <li key={ordinal} data-accent={accent}><strong>{ordinal} Demon</strong> {name} ({rank})</li>
+          {milestones.map(({ ordinal, name, accent, demon }) => (
+            <li key={ordinal} data-accent={accent}>
+              <strong>{ordinal} Demon</strong>{" "}
+              {demon ? (
+                <button className="demon-sheet-milestone" type="button" onClick={() => onSelectDemon(demon)}>{name}</button>
+              ) : name}
+            </li>
           ))}
         </ul>
       </div>
@@ -102,7 +107,7 @@ function SheetSummary({ year, classicCount, allDemons, timelineEntries }) {
 export function DemonSheetView({ demons, allDemons = demons, timelineEntries = [], classicCount, year, onSelectDemon }) {
   return (
     <div className="demon-sheet">
-      <SheetSummary year={year} classicCount={classicCount} allDemons={allDemons} timelineEntries={timelineEntries} />
+      <SheetSummary year={year} classicCount={classicCount} allDemons={allDemons} timelineEntries={timelineEntries} onSelectDemon={onSelectDemon} />
       <div className="demon-sheet-scroll" role="region" aria-label="Completed demons table" tabIndex={0}>
         <table className="demon-sheet-table" aria-label={`${year} List completed demons`}>
           <thead><tr>{COLUMNS.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
