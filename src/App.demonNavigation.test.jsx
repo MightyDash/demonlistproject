@@ -22,7 +22,6 @@ beforeEach(() => {
   requestJson.mockImplementation(async (url, options) => {
     if (options?.method === "POST") return { success: true, requests: [] };
     const view = new URL(url).searchParams.get("view");
-    if (view === "skillsets") return { skillsetDistribution: [] };
     if (view === "progress-history") return { entries: [] };
     return { demons };
   });

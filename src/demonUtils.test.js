@@ -40,8 +40,7 @@ describe("demonUtils", () => {
       Tier: "23.99",
       "Tier +/-": "0.01",
       "Done/Progress?": "COMPLETED",
-      device: "laptop",
-      skillsetDistribution: [{ name: "Wave", value: 10 }]
+      device: "laptop"
     })).toMatchObject({
       id: "10565740",
       name: "Bloodbath",
@@ -72,7 +71,6 @@ describe("demonUtils", () => {
       date: "",
       tier: 0,
       tierChange: 0,
-      skillsetDistribution: [],
       status: "COMPLETED",
       device: "PC",
       progressPercent: 0,

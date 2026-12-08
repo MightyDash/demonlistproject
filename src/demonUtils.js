@@ -47,9 +47,6 @@ export function normalizeDemon(row) {
     length: String(row.length ?? row.Length ?? "").trim(),
     song: song.name ? song : null,
     formerTop1Year: FORMER_TOP_1[name] || null,
-    skillsetDistribution: Array.isArray(row.skillsetDistribution)
-      ? row.skillsetDistribution
-      : [],
     status: row.status ?? row["Done/Progress?"] ?? "COMPLETED",
     progressCategory: String(row.progressCategory || "IN PROGRESS").toUpperCase(),
     wasTracked: row.wasTracked === true,

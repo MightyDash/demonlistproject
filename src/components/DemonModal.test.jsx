@@ -14,9 +14,7 @@ const entries = [
 
 beforeEach(() => {
   requestJson.mockReset();
-  requestJson.mockImplementation(async url => new URL(url).searchParams.get("view") === "progress-history"
-    ? { entries }
-    : { skillsetDistribution: [] });
+  requestJson.mockResolvedValue({ entries });
 });
 
 it("shows recorded Tracker updates in the normal card for a previously tracked demon", async () => {
@@ -31,24 +29,21 @@ it("shows recorded Tracker updates in the normal card for a previously tracked d
   expect(requestJson).toHaveBeenCalledWith(
     expect.stringContaining("view=progress-history&levelId=4706930"), expect.any(Object)
   );
+  expect(requestJson).toHaveBeenCalledTimes(1);
 });
 
-it("keeps the original level history for other demons without requesting Tracker data", async () => {
+it("keeps the original level history for other demons without making a detail request", () => {
   render(<DemonModal demon={demon} />);
-  await screen.findByText("No GDDL skillset votes found yet.");
+  expect(screen.getAllByRole("heading", { level: 3 }).map(heading => heading.textContent.trim()))
+    .toEqual(["Overview", "Description", "Level history"]);
   expect(screen.getByText("Stats updated")).toBeInTheDocument();
   expect(screen.getByText("Added to list")).toBeInTheDocument();
   expect(screen.getByText("Current tier")).toBeInTheDocument();
-  expect(requestJson.mock.calls.every(([url]) => !url.includes("progress-history"))).toBe(true);
+  expect(requestJson).not.toHaveBeenCalled();
 });
 
 it("lets the user retry a failed Tracker history request", async () => {
-  let historyRequests = 0;
-  requestJson.mockImplementation(async url => {
-    if (!url.includes("progress-history")) return { skillsetDistribution: [] };
-    historyRequests += 1;
-    return historyRequests === 1 ? { success: false } : { entries };
-  });
+  requestJson.mockResolvedValueOnce({ success: false });
   render(<DemonModal demon={{ ...demon, wasTracked: true }} />);
   expect(await screen.findByRole("alert")).toHaveTextContent("Progress history could not be loaded.");
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));

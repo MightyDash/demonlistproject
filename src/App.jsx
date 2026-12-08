@@ -25,7 +25,6 @@ import { matchesTierFilter } from "./tierFilterUtils.js";
 const DEFAULT_SITE_VERSION = "v0.62";
 const DEFAULT_SITE_CHANGELOG = [
   "Switched the site to a cleaner fixed grayscale style.",
-  "Added skillset distribution on demon detail pages.",
   "Added safer admin tools with previews before heavy actions.",
   "Improved the desktop demon list, request page and list changes layout."
 ];

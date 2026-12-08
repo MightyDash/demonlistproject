@@ -3694,10 +3694,7 @@ h1 {
 .modal-detail-layout,
 .modal-action-row,
 .modal-quick-tags,
-.modal-side-stack,
 .overview-list,
-.distribution-content,
-.distribution-legend,
 .history-mini-list {
   display: grid;
 }
@@ -3857,61 +3854,6 @@ h1 {
   line-height: 1;
 }
 
-.distribution-content {
-  grid-template-columns: 150px 1fr;
-  align-items: center;
-  gap: 20px;
-  padding: 20px;
-}
-
-.distribution-donut {
-  width: 150px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: conic-gradient(#1495df 0 18%, #7d3fe1 18% 85%, #ff4168 85% 95%, #ffc148 95% 100%);
-  position: relative;
-}
-
-.distribution-donut::after {
-  content: "";
-  position: absolute;
-  inset: 34px;
-  border-radius: 50%;
-  background: var(--panel-strong);
-}
-
-.distribution-legend {
-  gap: 10px;
-}
-
-.distribution-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  flex-wrap: wrap;
-}
-
-.distribution-item i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--blue);
-}
-
-.distribution-item small {
-  color: var(--muted-soft);
-  font-size: 0.78rem;
-  margin-left: auto;
-}
-
-.distribution-empty {
-  color: var(--muted);
-  line-height: 1.5;
-  margin: 0;
-}
-
 .history-mini-list {
   gap: 0;
   padding: 4px 20px 18px;
@@ -3935,10 +3877,8 @@ h1 {
 }
 
 .modal-tracker-history {
-  max-height: 340px;
   margin: 0;
   padding: 4px 20px 10px;
-  overflow: auto;
   list-style: none;
 }
 
@@ -9168,22 +9108,6 @@ textarea:focus-visible {
     align-items: start;
   }
 
-  .overview-card {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-
-  .description-card {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .modal-side-stack {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    gap: 14px;
-  }
-
   .modal-info-card {
     min-width: 0;
   }
@@ -9206,7 +9130,6 @@ textarea:focus-visible {
   }
 
   .modal-icon-button,
-  .distribution-card,
   .history-card,
   .modal-page-nav {
     display: none;
@@ -9241,10 +9164,6 @@ textarea:focus-visible {
   color: #f1c6ff;
 }
 
-:root[data-theme="cyber-neon"] .distribution-donut::after {
-  background: #09071f;
-}
-
 
 :root[data-theme="dark-ember"] .modal-info-card,
 :root[data-theme="dark-ember"] .modal-icon-button {
@@ -9264,10 +9183,6 @@ textarea:focus-visible {
   background: rgba(255, 82, 24, 0.13);
   border-color: rgba(255, 82, 24, 0.38);
   color: #ff8d58;
-}
-
-:root[data-theme="dark-ember"] .distribution-donut::after {
-  background: #130e0a;
 }
 
 .mobile-filter-bar,
