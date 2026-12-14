@@ -36,6 +36,7 @@ export function normalizeDemon(row) {
     date: dateLabel,
     dateYear,
     tier: Number(row.tier ?? row.Tier ?? 0),
+    enjoyment: row.enjoyment ?? null,
     tierChange: Number(String(row.tierChange ?? row["Tier +/-"] ?? row.tier_change ?? 0).replace(",", ".")),
     twoPlayerMode: row.twoPlayerMode === "solo" || row.twoPlayerMode === "two-player"
       ? row.twoPlayerMode

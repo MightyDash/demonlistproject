@@ -149,6 +149,9 @@ export function DemonModal({
                 <div><span>Creator(s)</span><strong>{demon.creator || "Unknown"}</strong></div>
                 <div><span>Difficulty</span><strong className="overview-danger">{cleanDifficulty}</strong></div>
                 <div><span>Tier</span><strong>{formatTier(demon.tier)}</strong></div>
+                {Number.isFinite(demon.enjoyment) && (
+                  <div><span>Enjoyment</span><strong>{formatNumber(demon.enjoyment)} / 10</strong></div>
+                )}
                 {demon.device && <div><span>Device</span><strong><DeviceLabel device={demon.device} iconSize={17} /></strong></div>}
                 {demon.twoPlayerMode !== "standard" && demon.soloTier > 0 && demon.twoPlayerTier > 0 && (
                   <>

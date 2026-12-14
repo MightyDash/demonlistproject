@@ -39,7 +39,14 @@ it("keeps the original level history for other demons without making a detail re
   expect(screen.getByText("Stats updated")).toBeInTheDocument();
   expect(screen.getByText("Added to list")).toBeInTheDocument();
   expect(screen.getByText("Current tier")).toBeInTheDocument();
+  expect(screen.queryByText("Enjoyment")).not.toBeInTheDocument();
   expect(requestJson).not.toHaveBeenCalled();
+});
+
+it.each([[8.5, "8,5 / 10"], [0, "0 / 10"]])("shows a personal enjoyment score of %s just below tier", (enjoyment, label) => {
+  render(<DemonModal demon={{ ...demon, enjoyment }} />);
+  const tier = screen.getByText("Tier", { exact: true }).parentElement;
+  expect(tier.nextElementSibling).toHaveTextContent(`Enjoyment${label}`);
 });
 
 it("lets the user retry a failed Tracker history request", async () => {
