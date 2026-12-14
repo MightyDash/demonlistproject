@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App.jsx";
 import { requestJson } from "./api.js";
@@ -82,6 +82,59 @@ it("keeps normal shared links opening on the Demon List", async () => {
   expect(await screen.findByRole("heading", { level: 2, name: "Supersonic" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Back to Demon List" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Next demon" })).toBeInTheDocument();
+});
+
+it("checks the list revision every 15 seconds and updates the open card without resetting the search", async () => {
+  vi.useFakeTimers();
+  let revision = "first";
+  let listRequests = 0;
+  let revisionChecks = 0;
+  let failVersionCheck = false;
+  vi.mocked(requestJson).mockImplementation(async (url, options) => {
+    if (options?.method === "POST") return { success: true, requests: [] };
+    const view = new URL(url).searchParams.get("view");
+    if (view === "progress-history") return { entries: [] };
+    if (view === "list-version") {
+      revisionChecks++;
+      return failVersionCheck ? { success: false, networkError: true } : { listRevision: revision };
+    }
+    listRequests++;
+    return {
+      listRevision: revision,
+      demons: revision === "first" ? demons : [{ ...demons[0], name: "Supersonic updated" }, ...demons.slice(1)]
+    };
+  });
+
+  const { unmount } = render(<App />);
+  try {
+    await act(async () => {});
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "Supersonic" } });
+    fireEvent.click(screen.getByRole("button", { name: /Supersonic/ }));
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(14_999); });
+    expect(revisionChecks).toBe(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(revisionChecks).toBe(1);
+    expect(listRequests).toBe(1);
+
+    failVersionCheck = true;
+    await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+    expect(screen.getByRole("heading", { level: 2, name: "Supersonic" })).toBeVisible();
+    expect(listRequests).toBe(1);
+
+    failVersionCheck = false;
+    revision = "second";
+    await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+    expect(revisionChecks).toBe(3);
+    expect(listRequests).toBe(2);
+    expect(screen.getByRole("heading", { level: 2, name: "Supersonic updated" })).toBeVisible();
+    expect(search).toHaveValue("Supersonic");
+    expect(window.location.pathname).toBe("/demon/4706930");
+  } finally {
+    unmount();
+    vi.useRealTimers();
+  }
 });
 
 it("shares the completed archive, existing filters and details with a persistent desktop Sheet View", async () => {

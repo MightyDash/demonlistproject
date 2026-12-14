@@ -29,6 +29,8 @@ const DEFAULT_SITE_CHANGELOG = [
   "Improved the desktop demon list, request page and list changes layout."
 ];
 const DEMON_DATA_CACHE_KEY = "moiks_demon_list_data_v1";
+const DEMON_LIST_POLL_INTERVAL_MS = 15_000;
+const DEMON_LIST_POLL_TIMEOUT_MS = 30_000;
 const MOBILE_MEDIA_QUERY = "(max-width: 640px)";
 const DESKTOP_MEDIA_QUERY = "(min-width: 981px)";
 const DESKTOP_LIST_VIEW_KEY = "moiks_demon_list_desktop_view";
@@ -162,6 +164,7 @@ export default function App() {
   const requestsLoadRef = useRef({ id: 0, controller: null });
   const historyLoadRef = useRef({ id: 0, controller: null });
   const demonDataLoadRef = useRef({ id: 0, controller: null });
+  const demonListRevisionRef = useRef(null);
   const hasStartedUrlSyncRef = useRef(false);
   const hasLoadedLiveDemonDataRef = useRef(Boolean(initialDemonData));
   const hasReachedLiveDemonDataRef = useRef(false);
@@ -424,7 +427,7 @@ export default function App() {
   const needsStatistics = statisticsView || viewMode === "sheet";
   const statistics = useMemo(() => needsStatistics ? buildDemonStatistics(demons) : null, [demons, needsStatistics]);
 
-  async function loadDemonData({ silent = false } = {}) {
+  async function loadDemonData({ silent = false, background = false } = {}) {
     if (!SHEET_API_URL) {
       setDemons(mockDemons.map(normalizeDemon));
       setSource("mock");
@@ -433,16 +436,35 @@ export default function App() {
       return true;
     }
 
+    if (background && demonDataLoadRef.current.controller) return;
     demonDataLoadRef.current.controller?.abort();
     const controller = new AbortController();
     const requestId = demonDataLoadRef.current.id + 1;
     demonDataLoadRef.current = { id: requestId, controller };
+    const timeoutId = background
+      ? window.setTimeout(() => controller.abort(), DEMON_LIST_POLL_TIMEOUT_MS)
+      : null;
 
     if (!silent && !hasLoadedLiveDemonDataRef.current) setSource("loading");
 
     try {
-      const json = await requestJson(SHEET_API_URL, { signal: controller.signal });
-      if (json.aborted || demonDataLoadRef.current.id !== requestId) return;
+      const options = { signal: controller.signal, cache: "no-store" };
+      if (background && hasReachedLiveDemonDataRef.current) {
+        // Older Apps Script deployments return the whole list for an unknown view.
+        if (demonListRevisionRef.current === null) return;
+        const versionUrl = new URL(SHEET_API_URL);
+        versionUrl.searchParams.set("view", "list-version");
+        const version = await requestJson(versionUrl.toString(), options);
+        if (controller.signal.aborted || demonDataLoadRef.current.id !== requestId) return;
+        if (version.success === false || !version.listRevision) return;
+        if (version.listRevision === demonListRevisionRef.current) {
+          setConnectionIssue("");
+          return;
+        }
+      }
+
+      const json = await requestJson(SHEET_API_URL, options);
+      if (controller.signal.aborted || json.aborted || demonDataLoadRef.current.id !== requestId) return;
       if (json.success === false) {
         const loadError = new Error(json.message || "Could not load live sheet data.");
         loadError.networkError = Boolean(json.networkError);
@@ -451,6 +473,7 @@ export default function App() {
       const nextData = normalizeDemonPayload(json);
       if (!nextData) throw new Error("Live demon list response was missing demon rows.");
 
+      demonListRevisionRef.current = typeof json.listRevision === "string" ? json.listRevision : null;
       setApiLatestDemon(nextData.apiLatestDemon);
       setSiteVersion(nextData.siteVersion);
       setSiteChangelog(nextData.siteChangelog);
@@ -469,7 +492,8 @@ export default function App() {
       hasReachedLiveDemonDataRef.current = true;
       return true;
     } catch (error) {
-      if (demonDataLoadRef.current.id !== requestId) return;
+      if (controller.signal.aborted || demonDataLoadRef.current.id !== requestId) return;
+      if (background && hasLoadedLiveDemonDataRef.current) return false;
       console.warn("Could not load live sheet data.", error);
 
       const offline = error?.networkError || (typeof navigator !== "undefined" && navigator.onLine === false);
@@ -489,6 +513,7 @@ export default function App() {
       }
       return false;
     } finally {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
       if (demonDataLoadRef.current.id === requestId) {
         demonDataLoadRef.current.controller = null;
       }
@@ -513,7 +538,24 @@ export default function App() {
 
   useEffect(() => {
     loadDemonData({ silent: Boolean(initialDemonDataRef.current) });
-    return () => abortDemonDataLoad();
+    if (!SHEET_API_URL) return;
+
+    function checkForDemonUpdates() {
+      if (!document.hidden && navigator.onLine !== false) {
+        loadDemonData({ silent: true, background: true });
+      }
+    }
+
+    const intervalId = window.setInterval(checkForDemonUpdates, DEMON_LIST_POLL_INTERVAL_MS);
+    document.addEventListener("visibilitychange", checkForDemonUpdates);
+    window.addEventListener("online", checkForDemonUpdates);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", checkForDemonUpdates);
+      window.removeEventListener("online", checkForDemonUpdates);
+      abortDemonDataLoad();
+    };
   }, []);
 
   const difficulties = useMemo(() => {
