@@ -11,8 +11,8 @@
       (function () {
         try {
           var theme = localStorage.getItem("site_theme");
-          document.documentElement.dataset.theme = theme === "Doomsday" || theme === "Christmas"
-            ? theme.toLowerCase() : "basic";
+          document.documentElement.dataset.theme = ["Doomsday", "Christmas", "Solar Eclipse"].includes(theme)
+            ? theme.toLowerCase().replaceAll(" ", "-") : "basic";
         } catch (error) {
           document.documentElement.dataset.theme = "basic";
         }

@@ -1,10 +1,10 @@
 export function normalizeSiteTheme(value) {
-  return value === "Doomsday" || value === "Christmas" ? value : "Basic";
+  return ["Doomsday", "Christmas", "Solar Eclipse"].includes(value) ? value : "Basic";
 }
 
 export function applySiteTheme(value) {
   const theme = normalizeSiteTheme(value);
-  document.documentElement.dataset.theme = theme.toLowerCase();
+  document.documentElement.dataset.theme = theme.toLowerCase().replaceAll(" ", "-");
   try {
     window.localStorage.setItem("site_theme", theme);
   } catch {

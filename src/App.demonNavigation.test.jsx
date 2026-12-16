@@ -101,7 +101,7 @@ it("checks the list revision every 15 seconds and updates the open card without 
     listRequests++;
     return {
       listRevision: revision,
-      siteTheme: revision === "first" ? "Doomsday" : "Christmas",
+      siteTheme: revision === "first" ? "Doomsday" : "Solar Eclipse",
       demons: revision === "first" ? demons : [{ ...demons[0], name: "Supersonic updated" }, ...demons.slice(1)]
     };
   });
@@ -128,8 +128,8 @@ it("checks the list revision every 15 seconds and updates the open card without 
     failVersionCheck = false;
     revision = "second";
     await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
-    expect(document.documentElement).toHaveAttribute("data-theme", "christmas");
-    expect(localStorage.getItem("site_theme")).toBe("Christmas");
+    expect(document.documentElement).toHaveAttribute("data-theme", "solar-eclipse");
+    expect(localStorage.getItem("site_theme")).toBe("Solar Eclipse");
     expect(revisionChecks).toBe(3);
     expect(listRequests).toBe(2);
     expect(screen.getByRole("heading", { level: 2, name: "Supersonic updated" })).toBeVisible();

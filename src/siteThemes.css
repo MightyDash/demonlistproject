@@ -37,12 +37,31 @@
   --site-secondary-pale: 195, 234, 180;
 }
 
-:root:is([data-theme="doomsday"], [data-theme="christmas"]) .timeline-month-hardest-label b {
+:root[data-theme="solar-eclipse"] {
+  --site-ink: 9, 9, 10;
+  --site-base: 17, 18, 19;
+  --site-surface: 27, 28, 30;
+  --site-raised: 47, 43, 38;
+  --site-line: 112, 103, 89;
+  --site-muted: 191, 181, 165;
+  --site-soft-text: 226, 216, 199;
+  --site-text: 255, 246, 228;
+  --site-accent-deep: 123, 69, 29;
+  --site-accent-strong: 221, 139, 57;
+  --site-accent-bright: 251, 183, 87;
+  --site-accent-pale: 255, 225, 160;
+  --site-secondary-deep: 104, 79, 49;
+  --site-secondary-strong: 179, 132, 76;
+  --site-secondary-bright: 226, 178, 113;
+  --site-secondary-pale: 246, 211, 159;
+}
+
+:root:is([data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"]) .timeline-month-hardest-label b {
   color: rgb(var(--site-accent-pale)) !important;
   -webkit-text-stroke-color: rgb(var(--site-ink)) !important;
   text-shadow: 0 3px 8px rgba(var(--site-ink), .65) !important;
 }
 
-:root:is([data-theme="doomsday"], [data-theme="christmas"]) select {
+:root:is([data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"]) select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e4e6d6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
 }
