@@ -20,6 +20,7 @@ import { normalizeRoute, packSlug, parseDetailRoute, parseTimelineRoute, resolve
 import { matchesAttemptsFilter, pickRandomResult } from "./searchUtils.js";
 import { buildSharedFilterSearch, parseSharedFilters } from "./sharedUrlUtils.js";
 import { buildDemonStatistics } from "./statisticsUtils.js";
+import { applySiteTheme, normalizeSiteTheme } from "./siteTheme.js";
 import { matchesTierFilter } from "./tierFilterUtils.js";
 
 const DEFAULT_SITE_VERSION = "v0.62";
@@ -69,6 +70,7 @@ function normalizeDemonPayload(payload) {
     demons: rows.map(normalizeDemon),
     apiLatestDemon: payload?.latestDemon || "",
     listUpdatedAt: payload?.listUpdatedAt || payload?.updatedAt || "",
+    siteTheme: normalizeSiteTheme(payload?.siteTheme),
     siteVersion: payload?.siteVersion || DEFAULT_SITE_VERSION,
     siteChangelog: Array.isArray(payload?.siteChangelog) ? payload.siteChangelog : DEFAULT_SITE_CHANGELOG,
     futureListIds: Array.isArray(payload?.futureListIds) ? payload.futureListIds.map(String) : [],
@@ -475,6 +477,7 @@ export default function App() {
 
       demonListRevisionRef.current = typeof json.listRevision === "string" ? json.listRevision : null;
       setApiLatestDemon(nextData.apiLatestDemon);
+      applySiteTheme(nextData.siteTheme);
       setSiteVersion(nextData.siteVersion);
       setSiteChangelog(nextData.siteChangelog);
       setFutureListIds(nextData.futureListIds);

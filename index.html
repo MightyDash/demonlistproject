@@ -10,11 +10,9 @@
     <script>
       (function () {
         try {
-          var theme = localStorage.getItem("site_theme") || "Basic";
-          document.documentElement.dataset.theme = String(theme || "Basic")
-            .trim()
-            .toLowerCase()
-            .replace(/\s+/g, "-");
+          var theme = localStorage.getItem("site_theme");
+          document.documentElement.dataset.theme = theme === "Doomsday" || theme === "Christmas"
+            ? theme.toLowerCase() : "basic";
         } catch (error) {
           document.documentElement.dataset.theme = "basic";
         }

@@ -10,7 +10,7 @@
     padding: 3px;
     border: 1px solid var(--obs-line);
     border-radius: 9px;
-    background: rgba(11, 12, 21, .65);
+    background: rgba(var(--site-base, 11, 12, 21), .65);
   }
 
   .demon-view-selector button {
@@ -25,8 +25,8 @@
   }
 
   .demon-view-selector button[aria-pressed="true"] {
-    border-color: rgba(183, 144, 255, .35);
-    background: rgba(159, 124, 255, .2);
+    border-color: rgba(var(--site-accent-bright, 183, 144, 255), .35);
+    background: rgba(var(--site-accent-bright, 159, 124, 255), .2);
     color: var(--text);
   }
 
@@ -48,13 +48,13 @@
   .demon-sheet-scroll {
     border: 1px solid var(--obs-line);
     border-radius: 11px;
-    background: #121420;
+    background: rgb(var(--site-base, 18, 20, 32));
     min-width: 0;
   }
 
   .demon-sheet-summary h2,
   .demon-sheet-table th {
-    background: #2a2148;
+    background: rgb(var(--site-surface, 42, 33, 72));
     color: var(--text);
   }
 
@@ -123,7 +123,7 @@
   .demon-sheet-scroll {
     max-height: max(240px, calc(100svh - 365px));
     overflow: auto;
-    scrollbar-color: #7855af #191725;
+    scrollbar-color: rgb(var(--site-accent-deep, 120, 85, 175)) rgb(var(--site-base, 25, 23, 37));
   }
 
   .demon-sheet-table {
@@ -140,7 +140,7 @@
     z-index: 1;
     top: 0;
     padding-block: 8px;
-    border-bottom: 1px solid #524270;
+    border-bottom: 1px solid rgb(var(--site-line, 82, 66, 112));
     text-align: left;
   }
 
@@ -177,7 +177,7 @@
   }
 
   .demon-sheet-table tbody tr[data-demon-id]:is(:hover, :focus-within) {
-    background: rgba(159, 124, 255, .15);
+    background: rgba(var(--site-accent-bright, 159, 124, 255), .15);
   }
 
   .demon-sheet-name {
