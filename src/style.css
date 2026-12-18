@@ -3812,47 +3812,6 @@ h1 {
   color: #ff5b6c;
 }
 
-.description-card {
-  min-height: 260px;
-}
-
-.description-card textarea {
-  width: calc(100% - 40px);
-  min-height: 150px;
-  margin: 20px;
-  resize: vertical;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  outline: 0;
-  padding: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text);
-  font: inherit;
-  line-height: 1.55;
-}
-
-.description-card .memory-actions {
-  margin: 0 20px 20px;
-}
-
-.description-card .memory-text {
-  position: relative;
-  margin: 20px;
-  padding: 0 0 0 36px;
-  border: 0;
-  background: transparent;
-}
-
-.description-card .memory-text::before {
-  content: '"';
-  position: absolute;
-  left: 0;
-  top: -14px;
-  color: var(--blue);
-  font-size: 58px;
-  font-weight: 950;
-  line-height: 1;
-}
 
 .history-mini-list {
   gap: 0;
@@ -9103,9 +9062,28 @@ textarea:focus-visible {
   }
 
   .modal-detail-layout {
-    grid-template-columns: 0.95fr 1.3fr 1.1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 14px;
     align-items: start;
+  }
+
+  .demon-detail-modal .overview-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .demon-detail-modal .overview-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .demon-detail-modal .overview-list strong {
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .demon-detail-modal .overview-list > div:last-child {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   .modal-info-card {
@@ -9130,7 +9108,6 @@ textarea:focus-visible {
   }
 
   .modal-icon-button,
-  .history-card,
   .modal-page-nav {
     display: none;
   }
@@ -9153,7 +9130,6 @@ textarea:focus-visible {
 }
 
 :root[data-theme="cyber-neon"] .modal-back-link,
-:root[data-theme="cyber-neon"] .description-card .memory-text::before,
 :root[data-theme="cyber-neon"] .modal-info-card h3 {
   color: #c66cff;
 }
@@ -9174,7 +9150,6 @@ textarea:focus-visible {
 }
 
 :root[data-theme="dark-ember"] .modal-back-link,
-:root[data-theme="dark-ember"] .description-card .memory-text::before,
 :root[data-theme="dark-ember"] .modal-info-card h3 {
   color: #ff7a1a;
 }

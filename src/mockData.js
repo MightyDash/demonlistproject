@@ -10,8 +10,7 @@ export const mockDemons = [
     tier: 24.0,
     tierChange: 0,
     status: "COMPLETED",
-    thumbnail: "",
-    notes: "Current hardest demon."
+    thumbnail: ""
   },
   {
     placement: "#2",
@@ -24,8 +23,7 @@ export const mockDemons = [
     tier: 20.57,
     tierChange: 0,
     status: "COMPLETED",
-    thumbnail: "",
-    notes: ""
+    thumbnail: ""
   },
   {
     placement: "#3",
@@ -38,8 +36,7 @@ export const mockDemons = [
     tier: 20.25,
     tierChange: 0,
     status: "COMPLETED",
-    thumbnail: "",
-    notes: ""
+    thumbnail: ""
   },
   {
     placement: "#4",
@@ -52,8 +49,7 @@ export const mockDemons = [
     tier: 19.78,
     tierChange: 0,
     status: "COMPLETED",
-    thumbnail: "",
-    notes: ""
+    thumbnail: ""
   },
   {
     placement: "#5",
@@ -66,7 +62,6 @@ export const mockDemons = [
     tier: 18.69,
     tierChange: 0.01,
     status: "COMPLETED",
-    thumbnail: "",
-    notes: "Recently beaten."
+    thumbnail: ""
   }
 ];

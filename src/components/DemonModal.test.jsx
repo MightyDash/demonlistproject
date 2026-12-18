@@ -33,9 +33,10 @@ it("shows recorded Tracker updates in the normal card for a previously tracked d
 });
 
 it("keeps the original level history for other demons without making a detail request", () => {
-  render(<DemonModal demon={demon} />);
+  render(<DemonModal demon={{ ...demon, notes: "A previously saved note" }} />);
   expect(screen.getAllByRole("heading", { level: 3 }).map(heading => heading.textContent.trim()))
-    .toEqual(["Overview", "Description", "Level history"]);
+    .toEqual(["Overview", "Level history"]);
+  expect(screen.queryByText("A previously saved note")).not.toBeInTheDocument();
   expect(screen.getByText("Stats updated")).toBeInTheDocument();
   expect(screen.getByText("Added to list")).toBeInTheDocument();
   expect(screen.getByText("Current tier")).toBeInTheDocument();

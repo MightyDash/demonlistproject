@@ -3,7 +3,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  FileText,
   RefreshCw,
   Search,
   X
@@ -72,7 +71,6 @@ export function DemonModal({
   const cleanDifficulty = demon.difficulty || "Unknown";
   const titleLength = String(demon.name || "").length;
   const titleSizeClass = titleLength > 22 ? "very-long-title" : titleLength > 10 ? "long-title" : "";
-  const noteText = demon.notes || "No note added yet.";
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
       <article className="modal demon-detail-modal" onMouseDown={e => e.stopPropagation()}>
@@ -163,11 +161,6 @@ export function DemonModal({
                 <div><span>Date</span><strong>{demon.date || demon.year || "Unknown"}</strong></div>
                 <div><span>Song</span><strong className="overview-song">{songLabel}</strong></div>
               </div>
-            </section>
-
-            <section className="modal-info-card description-card">
-              <h3><FileText size={22} /> Description</h3>
-              <p className="memory-text">{noteText}</p>
             </section>
 
             <section className="modal-info-card history-card">
