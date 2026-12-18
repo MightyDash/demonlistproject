@@ -56,12 +56,75 @@
   --site-secondary-pale: 246, 211, 159;
 }
 
-:root:is([data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"]) .timeline-month-hardest-label b {
+:root[data-theme="caramel"] {
+  --site-ink: 15, 10, 7;
+  --site-base: 29, 19, 12;
+  --site-surface: 45, 29, 18;
+  --site-raised: 64, 42, 27;
+  --site-line: 128, 99, 72;
+  --site-muted: 208, 178, 146;
+  --site-soft-text: 239, 213, 182;
+  --site-text: 255, 242, 222;
+  --site-accent-deep: 126, 62, 18;
+  --site-accent-strong: 210, 125, 45;
+  --site-accent-bright: 255, 172, 28;
+  --site-accent-pale: 255, 217, 164;
+  --site-secondary-deep: 116, 49, 18;
+  --site-secondary-strong: 204, 85, 0;
+  --site-secondary-bright: 245, 139, 86;
+  --site-secondary-pale: 255, 190, 151;
+}
+
+:root[data-theme="driftwood-pearl"] {
+  --site-ink: 12, 12, 16;
+  --site-base: 24, 24, 30;
+  --site-surface: 36, 36, 44;
+  --site-raised: 55, 50, 57;
+  --site-line: 125, 113, 125;
+  --site-muted: 206, 186, 186;
+  --site-soft-text: 233, 216, 214;
+  --site-text: 255, 243, 234;
+  --site-accent-deep: 109, 61, 58;
+  --site-accent-strong: 188, 123, 111;
+  --site-accent-bright: 228, 164, 153;
+  --site-accent-pale: 255, 217, 202;
+  --site-secondary-deep: 62, 78, 94;
+  --site-secondary-strong: 113, 138, 158;
+  --site-secondary-bright: 161, 185, 203;
+  --site-secondary-pale: 204, 220, 230;
+}
+
+:root[data-theme="rose-quartz"] {
+  --site-ink: 15, 8, 12;
+  --site-base: 29, 15, 22;
+  --site-surface: 43, 23, 31;
+  --site-raised: 62, 34, 43;
+  --site-line: 130, 89, 104;
+  --site-muted: 211, 171, 183;
+  --site-soft-text: 242, 211, 218;
+  --site-text: 255, 242, 246;
+  --site-accent-deep: 100, 36, 47;
+  --site-accent-strong: 222, 100, 112;
+  --site-accent-bright: 252, 143, 143;
+  --site-accent-pale: 255, 206, 213;
+  --site-secondary-deep: 119, 43, 47;
+  --site-secondary-strong: 180, 68, 70;
+  --site-secondary-bright: 232, 127, 125;
+  --site-secondary-pale: 255, 186, 178;
+}
+
+:root:is(
+  [data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"],
+  [data-theme="caramel"], [data-theme="driftwood-pearl"], [data-theme="rose-quartz"]
+) .timeline-month-hardest-label b {
   color: rgb(var(--site-accent-pale)) !important;
   -webkit-text-stroke-color: rgb(var(--site-ink)) !important;
   text-shadow: 0 3px 8px rgba(var(--site-ink), .65) !important;
 }
 
-:root:is([data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"]) select {
+:root:is(
+  [data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"],
+  [data-theme="caramel"], [data-theme="driftwood-pearl"], [data-theme="rose-quartz"]
+) select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e4e6d6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
 }

@@ -1,5 +1,5 @@
 export function normalizeSiteTheme(value) {
-  return ["Doomsday", "Christmas", "Solar Eclipse"].includes(value) ? value : "Basic";
+  return ["Doomsday", "Christmas", "Solar Eclipse", "Caramel", "Driftwood Pearl", "Rose Quartz"].includes(value) ? value : "Basic";
 }
 
 export function applySiteTheme(value) {
