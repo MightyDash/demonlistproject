@@ -245,6 +245,11 @@
   outline-offset: 2px;
 }
 
+/* The mobile heading receives initial focus without acting as a control. */
+.demon-mobile-filter-sheet .demon-filter-heading h2:focus {
+  outline: none;
+}
+
 @media (min-width: 981px) {
   /* Use the document as the scroll container for the sticky archive panel. */
   html:has(.app > .demon-list-layout),
