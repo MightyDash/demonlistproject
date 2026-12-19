@@ -5,8 +5,6 @@ export const ROUTES = {
   finder: "/demon-finder",
   progress: "/progress",
   collections: "/collections",
-  requests: "/demon-requests",
-  history: "/recent-changes",
   timeline: "/timeline",
   notFound: "/not-found"
 };

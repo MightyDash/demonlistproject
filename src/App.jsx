@@ -8,7 +8,6 @@ import { DemonModal } from "./components/DemonModal.jsx";
 import { DemonFinderPage } from "./components/DemonFinderPage.jsx";
 import { OfflineScreen } from "./components/OfflineScreen.jsx";
 import { ProgressDemonDetail } from "./components/ProgressDemonDetail.jsx";
-import { RecentChanges } from "./components/RecentChanges.jsx";
 import { RouteNotFound } from "./components/RouteNotFound.jsx";
 import { ProgressTrackerPage } from "./components/ProgressTrackerPage.jsx";
 import { ScrollToTopButton } from "./components/ScrollToTopButton.jsx";
@@ -139,12 +138,10 @@ export default function App() {
   const [isDesktopView, setIsDesktopView] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP_MEDIA_QUERY).matches);
   const [desktopListView, setDesktopListView] = useState(readDesktopListView);
   const viewMode = isDesktopView && yearView !== "future" && yearView !== "progress" ? desktopListView : "banner";
-  const [requestView, setRequestView] = useState(false);
   const [progressView, setProgressView] = useState(false);
   const [collectionsView, setCollectionsView] = useState(false);
   const [pageRoute, setPageRoute] = useState(ROUTES.home);
   const [progressCategory, setProgressCategory] = useState("all");
-  const [historyView, setHistoryView] = useState(false);
   const [statisticsView, setStatisticsView] = useState(false);
   const [finderView, setFinderView] = useState(false);
   const [timelineView, setTimelineView] = useState(false);
@@ -152,17 +149,11 @@ export default function App() {
   const [routeDetail, setRouteDetail] = useState(null);
   const [routeNotFound, setRouteNotFound] = useState(false);
   const [requests, setRequests] = useState([]);
-  const [requestsLoading, setRequestsLoading] = useState(false);
-  const [, setRequestError] = useState("");
-  const [historyChanges, setHistoryChanges] = useState([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState("");
   const [visibleDemonCount, setVisibleDemonCount] = useState(MOBILE_DEMON_BATCH_SIZE);
   const [demonListError, setDemonListError] = useState("");
   const [connectionIssue, setConnectionIssue] = useState(initialConnectionIssue);
   const [reconnecting, setReconnecting] = useState(false);
   const requestsLoadRef = useRef({ id: 0, controller: null });
-  const historyLoadRef = useRef({ id: 0, controller: null });
   const demonDataLoadRef = useRef({ id: 0, controller: null });
   const demonListRevisionRef = useRef(null);
   const hasStartedUrlSyncRef = useRef(false);
@@ -170,7 +161,12 @@ export default function App() {
   const hasReachedLiveDemonDataRef = useRef(false);
 
   function applyRoute(pathname, search = "") {
-    const route = normalizeRoute(pathname);
+    let route = normalizeRoute(pathname);
+    if (route === ROUTES.statistics && !window.matchMedia(DESKTOP_MEDIA_QUERY).matches) {
+      route = ROUTES.home;
+      search = "";
+      window.history.replaceState({}, "", route);
+    }
     const detail = parseDetailRoute(route);
     const page = resolvePageRoute(route, search, detail, window.history.state?.returnTo);
     const pageDetail = parseDetailRoute(page.route);
@@ -179,7 +175,6 @@ export default function App() {
     const isListRoute = page.route === ROUTES.home || page.route === ROUTES.list;
     const isTimelineRoute = page.route === ROUTES.timeline || page.route.startsWith(`${ROUTES.timeline}/`);
 
-    setRequestView(page.route === ROUTES.requests);
     setProgressView(isProgressRoute);
     setCollectionsView(isCollectionsRoute);
     setPageRoute(page.route);
@@ -198,8 +193,7 @@ export default function App() {
       setTierFilter(filters.tierFilter);
       setProgressCategory(filters.progressCategory);
     }
-    setHistoryView(page.route === ROUTES.history);
-    setStatisticsView(page.route === ROUTES.statistics);
+    setStatisticsView(page.route === ROUTES.statistics && window.matchMedia(DESKTOP_MEDIA_QUERY).matches);
     setFinderView(page.route === ROUTES.finder);
     setTimelineView(isTimelineRoute);
     setTimelineRoute(parseTimelineRoute(page.route));
@@ -226,15 +220,6 @@ export default function App() {
       id: requestsLoadRef.current.id + 1,
       controller: null
     };
-    setRequestsLoading(false);
-  }
-
-  function abortHistoryLoad() {
-    historyLoadRef.current.controller?.abort();
-    historyLoadRef.current = {
-      id: historyLoadRef.current.id + 1,
-      controller: null
-    };
   }
 
   function abortDemonDataLoad() {
@@ -245,77 +230,26 @@ export default function App() {
     };
   }
 
-  async function loadRequests({ silent = false } = {}) {
-  if (silent && requestsLoadRef.current.controller) return;
+  async function loadRequests() {
+    if (requestsLoadRef.current.controller) return;
 
-  requestsLoadRef.current.controller?.abort();
-  const controller = new AbortController();
-  const requestId = requestsLoadRef.current.id + 1;
-  requestsLoadRef.current = { id: requestId, controller };
-
-  if (!silent) setRequestsLoading(true);
-
-  try {
-    const data = await requestJson(ADMIN_API_URL, {
-      method: "POST",
-      signal: controller.signal,
-      body: JSON.stringify({
-        action: "getRequests"
-      })
-    });
-
-      if (data.aborted || requestsLoadRef.current.id !== requestId) return;
-
-      if (data.success) {
-        const nextRequests = Array.isArray(data.requests) ? data.requests : [];
-        setRequests(nextRequests);
-      } else if (!silent) {
-        setRequestError(data.message || "Could not load requests.");
-      }
-    } catch {
-      if (!silent && requestsLoadRef.current.id === requestId) setRequestError("Could not load requests.");
-    } finally {
-      if (requestsLoadRef.current.id === requestId) {
-        requestsLoadRef.current.controller = null;
-        if (!silent) setRequestsLoading(false);
-      }
-    }
-  }
-
-  async function loadHistoryChanges({ silent = false } = {}) {
-    if (!SHEET_API_URL) return;
-    if (silent && historyLoadRef.current.controller) return;
-
-    historyLoadRef.current.controller?.abort();
     const controller = new AbortController();
-    const requestId = historyLoadRef.current.id + 1;
-    historyLoadRef.current = { id: requestId, controller };
-
-    if (!silent) {
-      setHistoryLoading(true);
-      setHistoryError("");
-    }
+    const requestId = requestsLoadRef.current.id + 1;
+    requestsLoadRef.current = { id: requestId, controller };
 
     try {
-      const separator = SHEET_API_URL.includes("?") ? "&" : "?";
-      const data = await requestJson(`${SHEET_API_URL}${separator}view=history&limit=1000`, {
-        signal: controller.signal
+      const data = await requestJson(ADMIN_API_URL, {
+        method: "POST",
+        signal: controller.signal,
+        body: JSON.stringify({ action: "getRequests" })
       });
-      if (data.aborted || historyLoadRef.current.id !== requestId) return;
-      if (data.success === false) throw new Error(data.message || "Could not load recent changes.");
-      if (data.siteVersion) setSiteVersion(data.siteVersion);
-      if (Array.isArray(data.siteChangelog)) setSiteChangelog(data.siteChangelog);
-      setHistoryChanges(data.changes || []);
-      setHistoryError("");
+      if (data.success && requestsLoadRef.current.id === requestId) {
+        setRequests(Array.isArray(data.requests) ? data.requests : []);
+      }
     } catch {
-      if (!silent && historyLoadRef.current.id === requestId) {
-        setHistoryError("Could not load recent changes.");
-      }
+      // The list is still available while community request badges are unavailable.
     } finally {
-      if (historyLoadRef.current.id === requestId) {
-        historyLoadRef.current.controller = null;
-        if (!silent) setHistoryLoading(false);
-      }
+      if (requestsLoadRef.current.id === requestId) requestsLoadRef.current.controller = null;
     }
   }
 
@@ -358,23 +292,9 @@ export default function App() {
   }, [query, device, difficulty, segment, yearView, durationSort, levelIdSort, tierFilter, progressCategory]);
 
   useEffect(() => {
-    loadRequests({ silent: true });
+    loadRequests();
     return () => abortRequestsLoad();
   }, []);
-
-  useEffect(() => {
-    if (!historyView) return;
-
-    loadHistoryChanges();
-    const intervalId = window.setInterval(() => {
-      loadHistoryChanges({ silent: true });
-    }, 30000);
-
-    return () => {
-      window.clearInterval(intervalId);
-      abortHistoryLoad();
-    };
-  }, [historyView]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
@@ -403,11 +323,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!requestView || !isMobileView) return;
-
-    window.alert("This page is currently unavailable.");
-    navigateTo(ROUTES.home, { replace: true });
-  }, [requestView, isMobileView]);
+    if (!isDesktopView && normalizeRoute(window.location.pathname) === ROUTES.statistics) {
+      navigateTo(ROUTES.home, { replace: true });
+    }
+  }, [isDesktopView]);
 
   useEffect(() => {
     setVisibleDemonCount(MOBILE_DEMON_BATCH_SIZE);
@@ -527,8 +446,7 @@ export default function App() {
       const connected = await loadDemonData();
       if (connected) {
         setConnectionIssue("");
-        loadRequests({ silent: true });
-        if (historyView) loadHistoryChanges({ silent: true });
+        loadRequests();
       }
     } finally {
       setReconnecting(false);
@@ -869,20 +787,6 @@ export default function App() {
       ]));
   }, [demons]);
 
-  function handleOpenRequests() {
-    if (requestView) {
-      navigateTo(ROUTES.home);
-      return;
-    }
-
-    if (isMobileView) {
-      window.alert("This page is currently unavailable.");
-      return;
-    }
-
-    navigateTo(ROUTES.requests);
-  }
-
   const demonListContent = (
     <DemonListContent
       setSelected={openDemonDetail}
@@ -927,22 +831,16 @@ export default function App() {
     <div className={`app ${timelineView ? "timeline-app" : ""} ${collectionsView ? "collections-app" : ""} ${statisticsView ? "statistics-app" : ""} ${finderView ? "finder-app" : ""}`}>
       <AppHeader
           source={source}
-          historyView={historyView}
           progressView={progressView}
           collectionsView={collectionsView}
           statisticsView={statisticsView}
           finderView={finderView}
-          requestView={requestView}
           timelineView={timelineView}
           onOpenList={() => navigateTo(ROUTES.home)}
           onOpenProgress={() => navigateTo(progressView ? ROUTES.home : ROUTES.progress)}
           onOpenCollections={() => navigateTo(collectionsView ? ROUTES.home : ROUTES.collections)}
-          onOpenStatistics={() => navigateTo(statisticsView ? ROUTES.home : ROUTES.statistics)}
+          onOpenStatistics={isDesktopView ? () => navigateTo(statisticsView ? ROUTES.home : ROUTES.statistics) : undefined}
           onOpenFinder={() => navigateTo(finderView ? ROUTES.home : ROUTES.finder)}
-          onOpenRequests={handleOpenRequests}
-          onOpenHistory={() => {
-            navigateTo(historyView ? ROUTES.home : ROUTES.history);
-          }}
           onOpenTimeline={() => {
             navigateTo(timelineView ? ROUTES.home : ROUTES.timeline);
           }}
@@ -958,28 +856,6 @@ export default function App() {
             : "This shared link is invalid or the page is no longer available."}
           onBack={() => closeRouteDetail(routeDetail?.type === "progress" ? ROUTES.progress : ROUTES.home)}
         />
-      ) : requestView ? (
-        <>
-          <div className="requests-under-construction-page" aria-hidden="true">
-            {demonListContent}
-          </div>
-          <div className="requests-under-construction-overlay" role="dialog" aria-modal="true">
-            <section className="requests-under-construction-card">
-              <p className="login-eyebrow">Demon Requests</p>
-              <h2>This page is under construction.</h2>
-              <button className="login-button" onClick={() => navigateTo(ROUTES.home)} type="button">
-                Back to list
-              </button>
-            </section>
-          </div>
-        </>
-      ) : historyView ? (
-        <RecentChanges
-          changes={historyChanges}
-          loading={historyLoading}
-          error={historyError}
-          onBack={() => navigateTo(ROUTES.home)}
-        />
       ) : collectionsView ? (
         <CollectionsPage
           demons={demons}
@@ -993,7 +869,7 @@ export default function App() {
       ) : statisticsView ? (
         <StatisticsPage statistics={statistics} onSelectDemon={openDemonDetail} />
       ) : finderView ? (
-        <DemonFinderPage />
+        <DemonFinderPage demons={demons} listReady={source !== "loading" && source !== "error"} />
       ) : timelineView ? (
         <TimelinePage
           demons={demons}

@@ -4,9 +4,7 @@ import {
   BarChart3,
   CalendarDays,
   Dices,
-  FileClock,
   Home,
-  Inbox,
   Layers,
   ListChecks,
   Menu,
@@ -23,20 +21,16 @@ const DEFAULT_VERSION_CHANGES = [
 
 export function AppHeader({
   source,
-  historyView,
   progressView,
   collectionsView,
   statisticsView,
   finderView,
-  requestView,
   timelineView,
   onOpenList,
   onOpenProgress,
   onOpenCollections,
   onOpenStatistics,
   onOpenFinder,
-  onOpenRequests,
-  onOpenHistory,
   onOpenTimeline,
   siteVersion,
   siteChangelog
@@ -52,30 +46,6 @@ export function AppHeader({
     Array.isArray(siteChangelog) && siteChangelog.length > 0
       ? siteChangelog
       : DEFAULT_VERSION_CHANGES;
-
-  const pageTitle = progressView
-    ? "Progress Tracker"
-    : requestView
-      ? "W.I.P"
-      : historyView
-        ? "List Changes"
-        : timelineView
-          ? "Timeline"
-          : finderView
-            ? "Demon Finder"
-            : "Demon List";
-
-  const pageSubtitle = progressView
-    ? "Track the demons I am currently working toward completing."
-    : requestView
-      ? "Community requests to add new demons to the list."
-      : historyView
-        ? "Browse all changes made to the demon list."
-        : timelineView
-          ? "A year-by-year view of when demons were completed."
-          : finderView
-            ? "Find a random GDDL demon by tier and enjoyment."
-            : "A clean, searchable demon list powered by my Google Spreadsheet.";
 
   function openVersionInfo() {
     setShowVersionInfo(true);
@@ -95,8 +65,6 @@ export function AppHeader({
     !collectionsView &&
     !statisticsView &&
     !finderView &&
-    !requestView &&
-    !historyView &&
     !timelineView;
 
   const sourceLabel =
@@ -107,9 +75,6 @@ export function AppHeader({
         : source === "mock"
           ? "Mock Data"
           : "Loading";
-
-  const usesCompactPageHeader =
-    listActive || progressView || collectionsView || statisticsView || finderView || timelineView;
 
   return (
     <>
@@ -146,14 +111,16 @@ export function AppHeader({
             <span>Demon List</span>
           </button>
 
-          <button
-            className={statisticsView ? "active" : ""}
-            onClick={() => navigate(onOpenStatistics)}
-            type="button"
-          >
-            <BarChart3 size={21} />
-            <span>Statistics</span>
-          </button>
+          {onOpenStatistics && (
+            <button
+              className={statisticsView ? "active" : ""}
+              onClick={() => navigate(onOpenStatistics)}
+              type="button"
+            >
+              <BarChart3 size={21} />
+              <span>Statistics</span>
+            </button>
+          )}
 
           <button
             className={timelineView ? "active" : ""}
@@ -183,15 +150,6 @@ export function AppHeader({
           </button>
 
           <button
-            className={historyView ? "active" : ""}
-            onClick={() => navigate(onOpenHistory)}
-            type="button"
-          >
-            <FileClock size={21} />
-            <span>Changes</span>
-          </button>
-
-          <button
             className={collectionsView ? "active" : ""}
             onClick={() => navigate(onOpenCollections)}
             type="button"
@@ -200,14 +158,6 @@ export function AppHeader({
             <span>Collections</span>
           </button>
 
-          <button
-            className={requestView ? "active" : ""}
-            onClick={() => navigate(onOpenRequests)}
-            type="button"
-          >
-            <Inbox size={21} />
-            <span>W.I.P</span>
-          </button>
         </nav>
 
         <div className="observatory-sidebar-footer">
@@ -238,60 +188,18 @@ export function AppHeader({
         />
       )}
 
-      {usesCompactPageHeader && (
-        <button
-          className={`compact-page-menu-button${listActive ? " archive-menu-button" : ""}`}
-          onClick={() =>
-            setMobileNavOpen(open => !open)
-          }
-          type="button"
-          aria-label="Open navigation"
-          aria-expanded={mobileNavOpen}
-          aria-controls="site-navigation"
-        >
-          <Menu size={23} />
-        </button>
-      )}
-
-      {!usesCompactPageHeader && (
-          <header className="hero observatory-hero">
-            <button
-              className="observatory-menu-button"
-              onClick={() =>
-                setMobileNavOpen(open => !open)
-              }
-              type="button"
-              aria-label="Open navigation"
-              aria-expanded={mobileNavOpen}
-              aria-controls="site-navigation"
-            >
-              <Menu size={23} />
-            </button>
-
-            <div className="observatory-hero-copy">
-              <p className="eyebrow hero-eyebrow">
-                Moik's Geometry Dash archive
-              </p>
-
-              <div className="hero-title-row">
-                <h1>{pageTitle}</h1>
-              </div>
-
-              <p className="subtitle">
-                {pageSubtitle}
-              </p>
-            </div>
-
-            <div
-              className="observatory-hero-art"
-              aria-hidden="true"
-            >
-              <span className="orbit orbit-one" />
-              <span className="orbit orbit-two" />
-              <span className="observatory-gem" />
-            </div>
-          </header>
-      )}
+      <button
+        className={`compact-page-menu-button${listActive ? " archive-menu-button" : ""}`}
+        onClick={() =>
+          setMobileNavOpen(open => !open)
+        }
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded={mobileNavOpen}
+        aria-controls="site-navigation"
+      >
+        <Menu size={23} />
+      </button>
 
       {showVersionInfo && (
         <div

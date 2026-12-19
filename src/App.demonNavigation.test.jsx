@@ -198,6 +198,31 @@ it("keeps the mobile archive in banner view and applies filters without closing 
   expect(within(screen.getByRole("main")).getByRole("button", { name: /Flurry/ })).toHaveClass("banner-card");
 });
 
+it("hides Statistics on phones and redirects a direct link to the list", async () => {
+  window.matchMedia.mockImplementation(query => ({
+    matches: query === "(max-width: 640px)",
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn()
+  }));
+  window.history.replaceState({}, "", "/statistics");
+  render(<App />);
+
+  expect(await within(screen.getByRole("main")).findByRole("button", { name: /Supersonic/ })).toBeVisible();
+  expect(window.location.pathname).toBe("/");
+  const nav = within(screen.getByRole("navigation", { name: "Main navigation" }));
+  expect(nav.queryByRole("button", { name: "Statistics" })).not.toBeInTheDocument();
+});
+
+it.each(["/recent-changes", "/demon-requests"])("removes %s from the public site", async path => {
+  window.history.replaceState({}, "", path);
+  render(<App />);
+
+  expect(await screen.findByRole("heading", { name: "Page not found" })).toBeVisible();
+  const nav = within(screen.getByRole("navigation", { name: "Main navigation" }));
+  expect(nav.queryByRole("button", { name: "Changes" })).not.toBeInTheDocument();
+  expect(nav.queryByRole("button", { name: "W.I.P" })).not.toBeInTheDocument();
+});
+
 it("shares the completed archive, existing filters and details with a persistent desktop Sheet View", async () => {
   const matchMedia = window.matchMedia;
   matchMedia.mockImplementation(query => ({

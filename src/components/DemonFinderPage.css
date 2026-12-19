@@ -1,0 +1,88 @@
+.website-finder-mode,
+.finder-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.website-finder-mode button,
+.website-finder-matches li button {
+  min-height: 42px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--bg-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.website-finder-mode button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.website-finder-mode button[aria-pressed="true"],
+.website-finder-matches button[aria-pressed="true"] {
+  border-color: rgb(var(--site-accent-bright, 189, 154, 255));
+  background: rgba(var(--site-accent-bright, 189, 154, 255), .16);
+}
+
+.website-finder-mode button:disabled,
+.website-finder-matches button:disabled {
+  cursor: wait;
+}
+
+.finder-field-pair .finder-field {
+  min-width: 0;
+}
+
+.website-finder-matches p,
+.website-finder-matches small {
+  color: var(--muted);
+}
+
+.website-finder-matches p {
+  margin: 0 0 8px;
+  font-size: .85rem;
+}
+
+.website-finder-matches ul {
+  display: grid;
+  gap: 5px;
+  max-height: 280px;
+  margin: 0 0 8px;
+  padding: 0 3px 0 0;
+  overflow: auto;
+  list-style: none;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.website-finder-matches li button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 620px) {
+  .finder-app .demon-finder-controls .finder-tier-filter.active {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demon-finder-controls .finder-tier-filter.active .finder-field > span {
+    display: block;
+  }
+
+  .demon-finder-controls fieldset.active .finder-field-pair {
+    padding-bottom: 7px;
+  }
+
+  .website-finder-matches ul {
+    max-height: 180px;
+  }
+}
