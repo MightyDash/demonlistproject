@@ -36,7 +36,7 @@ function safeDecode(value) {
 
 export function normalizeRoute(pathname) {
   const path = pathname.replace(/\/+$/, "") || ROUTES.home;
-  if (/^\/demon\/[^/]+$/i.test(path)) return path;
+  if (/^\/demon\/[^/]+(?:\/progress)?$/i.test(path)) return path;
   if (/^\/progress\/[^/]+$/i.test(path)) return path;
   if (/^\/collections\/[^/]+$/i.test(path)) return path.toLowerCase();
   if (/^\/timeline\/compare$/i.test(path)) return `${ROUTES.timeline}/compare`;
@@ -51,8 +51,8 @@ export function normalizeRoute(pathname) {
 
 export function parseDetailRoute(pathname) {
   const path = pathname.replace(/\/+$/, "") || ROUTES.home;
-  const demonMatch = path.match(/^\/demon\/([^/]+)$/i);
-  if (demonMatch) return { type: "demon", id: safeDecode(demonMatch[1]) };
+  const demonMatch = path.match(/^\/demon\/([^/]+)(\/progress)?$/i);
+  if (demonMatch) return { type: demonMatch[2] ? "demon-history" : "demon", id: safeDecode(demonMatch[1]) };
 
   const progressMatch = path.match(/^\/progress\/([^/]+)$/i);
   if (progressMatch) return { type: "progress", id: safeDecode(progressMatch[1]) };
@@ -64,7 +64,7 @@ export function parseDetailRoute(pathname) {
 }
 
 export function resolvePageRoute(route, search, detail, returnTo) {
-  if (detail?.type !== "demon" && detail?.type !== "progress") return { route, search };
+  if (detail?.type !== "demon" && detail?.type !== "demon-history" && detail?.type !== "progress") return { route, search };
 
   if (typeof returnTo === "string" && /^\/(?!\/)/.test(returnTo)) {
     const queryStart = returnTo.indexOf("?");

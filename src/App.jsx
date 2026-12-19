@@ -798,6 +798,20 @@ export default function App() {
     navigateTo(`/demon/${encodeURIComponent(demon.id)}`, { state: { returnTo } });
   }
 
+  function openDemonHistory(demon) {
+    navigateTo(`/demon/${encodeURIComponent(demon.id)}/progress`, {
+      state: { returnTo: window.history.state?.returnTo, fromDemonCard: true }
+    });
+  }
+
+  function closeDemonHistory(demon) {
+    if (window.history.state?.fromDemonCard) {
+      window.history.back();
+      return;
+    }
+    navigateTo(`/demon/${encodeURIComponent(demon.id)}`, { replace: true });
+  }
+
   function openProgressDetail(demon) {
     if (!demon?.id) return;
     if (!isInProgressDemon(demon)) {
@@ -873,10 +887,10 @@ export default function App() {
 
   useEffect(() => {
     function handleKey(e) {
-      if (!selected) return;
-      if (routeDetail?.type !== "progress" && e.key === "ArrowLeft") goToPrev();
-      if (routeDetail?.type !== "progress" && e.key === "ArrowRight") goToNext();
-      if (routeDetail?.type !== "progress" && e.key === "Escape") closeRouteDetail(ROUTES.home);
+      if (!selected || routeDetail?.type !== "demon") return;
+      if (e.key === "ArrowLeft") goToPrev();
+      if (e.key === "ArrowRight") goToNext();
+      if (e.key === "Escape") closeRouteDetail(ROUTES.home);
     }
 
     window.addEventListener("keydown", handleKey);
@@ -1049,6 +1063,8 @@ export default function App() {
 
       {selected && routeDetail?.type === "progress" ? (
         <ProgressDemonDetail demon={selected} onClose={() => closeRouteDetail(ROUTES.progress)} />
+      ) : selected && routeDetail?.type === "demon-history" ? (
+        <ProgressDemonDetail key={selected.id} demon={selected} historyOnly onClose={() => closeDemonHistory(selected)} />
       ) : selected && (
         <DemonModal
           demon={selected}
@@ -1056,6 +1072,7 @@ export default function App() {
           onClose={() => closeRouteDetail(ROUTES.home)}
           onPrev={goToPrev}
           onNext={goToNext}
+          onViewProgress={() => openDemonHistory(selected)}
           hasPrev={currentIndex > 0}
           hasNext={currentIndex >= 0 && currentIndex < filtered.length - 1}
           isCommunityRequested={communityRequestedIds.has(String(selected.id || "").trim())}

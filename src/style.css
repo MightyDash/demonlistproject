@@ -3871,6 +3871,33 @@ h1 {
   padding: 14px 20px 18px;
 }
 
+.demon-detail-backdrop,
+.demon-detail-backdrop .demon-detail-modal {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.demon-detail-backdrop::-webkit-scrollbar,
+.demon-detail-backdrop .demon-detail-modal::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .demon-detail-backdrop .demon-detail-modal {
+    overflow-y: auto;
+  }
+}
+
+.modal-tracker-history .attempt-breakdown,
+.progress-history-card .attempt-breakdown {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.modal-tracker-history li .attempt-breakdown {
+  text-align: right;
+}
+
 .modal-tracker-history-state p {
   margin: 0 0 10px;
 }
@@ -9046,7 +9073,7 @@ textarea:focus-visible {
 
   .demon-detail-modal .modal-cover {
     min-height: 260px;
-    max-height: none;
+    max-height: max(260px, 53dvh);
     border: 1px solid var(--line);
     border-radius: 8px;
   }

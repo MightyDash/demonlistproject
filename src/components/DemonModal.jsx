@@ -12,7 +12,9 @@ import { buildProgressTimeline, formatProgressHistoryDate, progressCategoryLabel
 import { useProgressHistory } from "../useProgressHistory.js";
 import { DeviceLabel } from "./DeviceLabel.jsx";
 
-function TrackedLevelHistory({ levelId }) {
+const INLINE_PROGRESS_LIMIT = 3;
+
+function TrackedLevelHistory({ levelId, onViewProgress }) {
   const { entries, loading, error, retry } = useProgressHistory(levelId);
   const timeline = useMemo(() => buildProgressTimeline(entries), [entries]);
 
@@ -24,6 +26,11 @@ function TrackedLevelHistory({ levelId }) {
     </div>
   );
   if (!timeline.length) return <p className="modal-tracker-history-state">No progress updates recorded.</p>;
+  if (timeline.length > INLINE_PROGRESS_LIMIT && onViewProgress) return (
+    <div className="modal-tracker-history-state">
+      <button className="close-button" type="button" onClick={onViewProgress}>View Progress <ChevronRight size={16} /></button>
+    </div>
+  );
 
   return (
     <ol className="modal-tracker-history" aria-label="Recorded Progress Tracker updates">
@@ -42,6 +49,7 @@ function TrackedLevelHistory({ levelId }) {
           <li key={`${entry.recordedAt}-${entry.event}-${index}`}>
             <div><time dateTime={entry.recordedAt || undefined}>{formatProgressHistoryDate(entry.recordedAt)}</time><strong>{entry.label}</strong></div>
             <div><b>{progress}</b><span>{formatNumber(entry.attempts)} attempts{attemptChange}</span></div>
+            {entry.attemptBreakdownLabel && <small className="attempt-breakdown">{entry.attemptBreakdownLabel}</small>}
             {entry.event !== "COMPLETED" || status !== "Completed" ? <small>{status}</small> : null}
           </li>
         );
@@ -56,6 +64,7 @@ export function DemonModal({
   onClose,
   onPrev,
   onNext,
+  onViewProgress,
   hasPrev,
   hasNext,
   isCommunityRequested = false
@@ -72,7 +81,7 @@ export function DemonModal({
   const titleLength = String(demon.name || "").length;
   const titleSizeClass = titleLength > 22 ? "very-long-title" : titleLength > 10 ? "long-title" : "";
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
+    <div className="modal-backdrop demon-detail-backdrop" onMouseDown={onClose}>
       <article className="modal demon-detail-modal" onMouseDown={e => e.stopPropagation()}>
         <button className="close" onClick={onClose} type="button" aria-label="Close details">
           <X size={20} />
@@ -166,7 +175,7 @@ export function DemonModal({
             <section className="modal-info-card history-card">
               <h3><Clock3 size={22} /> Level history</h3>
               {demon.wasTracked && demon.id ? (
-                <TrackedLevelHistory key={demon.id} levelId={demon.id} />
+                <TrackedLevelHistory key={demon.id} levelId={demon.id} onViewProgress={onViewProgress} />
               ) : (
                 <div className="history-mini-list">
                   <span><b>Latest</b> Stats updated</span>

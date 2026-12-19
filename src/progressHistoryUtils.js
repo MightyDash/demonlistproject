@@ -1,3 +1,21 @@
+import { formatNumber } from "./demonUtils.js";
+
+function attemptBreakdownLabel(previous, current) {
+  if (!current) return "";
+  const counts = [
+    ["Normal", current.original - current.practice, previous && previous.original - previous.practice],
+    ["Practice", current.practice, previous?.practice],
+    ["Startpos", current.copies, previous?.copies]
+  ];
+  return counts
+    .filter(([, value, before]) => !previous || value !== before)
+    .map(([label, value, before]) => {
+      const shown = previous ? value - before : value;
+      return `${label} ${previous && shown > 0 ? "+" : ""}${formatNumber(shown)}`;
+    })
+    .join(" · ");
+}
+
 const EVENT_LABELS = {
   ADDED: "Tracking started",
   ATTEMPTS: "Attempts updated",
@@ -74,6 +92,7 @@ export function buildProgressTimeline(entries, demon) {
       previousProgressCategory: previous?.progressCategory ?? null,
       progressDelta,
       attemptDelta,
+      attemptBreakdownLabel: entry.event === "CURRENT" ? "" : attemptBreakdownLabel(previous?.attemptBreakdown, entry.attemptBreakdown),
       label: EVENT_LABELS[entry.event] || EVENT_LABELS[entry.event.split("+")[0]] || "Progress updated",
       categoryLabel: progressCategoryLabel(entry.progressCategory)
     };

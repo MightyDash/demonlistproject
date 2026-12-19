@@ -56,6 +56,31 @@ it("keeps the completed Tracker tab mounted when opening, closing and reopening 
   expect(completedFilter).toHaveAttribute("aria-pressed", "true");
 });
 
+it("opens a shareable progress history and returns through the originating card to the filtered Tracker", async () => {
+  const mockRequest = requestJson.getMockImplementation();
+  requestJson.mockImplementation(async (url, options) => {
+    if (new URL(url).searchParams.get("view") !== "progress-history") return mockRequest(url, options);
+    return { entries: [1, 2, 3, 4].map(day => ({
+      recordedAt: `2026-12-0${day}T12:00:00Z`, event: "ATTEMPTS", attempts: day * 100, status: "IN PROGRESS", progressPercent: day
+    })) };
+  });
+  window.history.replaceState({}, "", "/progress?status=COMPLETED");
+  render(<App />);
+  const card = await screen.findByRole("button", { name: /Supersonic/ });
+  fireEvent.click(card);
+  fireEvent.click(await screen.findByRole("button", { name: "View Progress" }));
+  expect(window.location.pathname).toBe("/demon/4706930/progress");
+  expect(await screen.findByText("4 updates")).toBeVisible();
+  expect(card).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Back to Demon Card" }));
+  await screen.findByRole("button", { name: "View Progress" });
+  expect(window.location.pathname).toBe("/demon/4706930");
+  fireEvent.click(screen.getByRole("button", { name: "Back to Progress Tracker" }));
+  await waitFor(() => expect(window.location.pathname + window.location.search).toBe("/progress?status=COMPLETED"));
+  expect(card).toBeInTheDocument();
+});
+
 it("keeps the Timeline month mounted and suspends month shortcuts while a card is open", async () => {
   window.history.replaceState({}, "", "/timeline/2025/june");
   render(<App />);

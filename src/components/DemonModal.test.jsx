@@ -32,6 +32,30 @@ it("shows recorded Tracker updates in the normal card for a previously tracked d
   expect(requestJson).toHaveBeenCalledTimes(1);
 });
 
+it("opens the separate history from the card when more than three updates are recorded", async () => {
+  const viewProgress = vi.fn();
+  requestJson.mockResolvedValue({ entries: [
+    ...entries,
+    { ...entries[1], recordedAt: "2026-11-21T12:00:00Z" },
+    { ...entries[1], recordedAt: "2026-11-20T12:00:00Z" }
+  ] });
+  render(<DemonModal demon={{ ...demon, wasTracked: true }} onViewProgress={viewProgress} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading progress history");
+  fireEvent.click(await screen.findByRole("button", { name: "View Progress" }));
+  expect(viewProgress).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("list", { name: "Recorded Progress Tracker updates" })).not.toBeInTheDocument();
+});
+
+it("shows only the new normal, practice and copy attempts in a short recorded history", async () => {
+  requestJson.mockResolvedValue({ entries: [
+    { ...entries[0], attempts: 1310, attemptDelta: 12, attemptBreakdown: { original: 1283, practice: 31, copies: 27 } },
+    { ...entries[1], attempts: 1298, attemptBreakdown: { original: 1273, practice: 27, copies: 25 } }
+  ] });
+  render(<DemonModal demon={{ ...demon, wasTracked: true }} />);
+  expect(await screen.findByText("Normal +6 · Practice +4 · Startpos +2")).toBeVisible();
+  expect(screen.getByText("1.310 attempts (+12)")).toBeVisible();
+});
+
 it("keeps the original level history for other demons without making a detail request", () => {
   render(<DemonModal demon={{ ...demon, notes: "A previously saved note" }} />);
   expect(screen.getAllByRole("heading", { level: 3 }).map(heading => heading.textContent.trim()))

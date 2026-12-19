@@ -4,10 +4,10 @@ import { SHEET_API_URL } from "./config.js";
 
 const EMPTY_ENTRIES = [];
 
-export function useProgressHistory(levelId) {
+export function useProgressHistory(levelId, fullHistory = false) {
   const [attempt, setAttempt] = useState(0);
   const [response, setResponse] = useState(null);
-  const requestKey = levelId ? `${levelId}:${attempt}` : "";
+  const requestKey = levelId ? `${levelId}:${attempt}:${fullHistory}` : "";
 
   useEffect(() => {
     if (!requestKey || !SHEET_API_URL) return;
@@ -15,6 +15,7 @@ export function useProgressHistory(levelId) {
     const url = new URL(SHEET_API_URL);
     url.searchParams.set("view", "progress-history");
     url.searchParams.set("levelId", levelId);
+    if (fullHistory) url.searchParams.set("limit", "all");
 
     async function load() {
       try {
@@ -31,7 +32,7 @@ export function useProgressHistory(levelId) {
 
     load();
     return () => controller.abort();
-  }, [levelId, requestKey]);
+  }, [levelId, requestKey, fullHistory]);
 
   const current = requestKey && response?.requestKey === requestKey ? response : null;
   return {
