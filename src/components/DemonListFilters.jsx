@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Search, SlidersHorizontal, Smartphone } from "lucide-react";
 import { DEVICE_OPTIONS } from "../deviceUtils.js";
 import { formatNumber } from "../demonUtils.js";
@@ -23,21 +23,34 @@ function DemonFilterSearch({ query, onChange, compact = false }) {
   );
 }
 
-function MobileFilterSheet({ onClose, ...props }) {
+function MobileFilterSheet({ onClose, triggerRef, ...props }) {
   const dialogRef = useRef(null);
+  const headingRef = useRef(null);
   const gestureStart = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    const root = document.documentElement;
-    const previousOverflow = root.style.overflow;
+    const heading = headingRef.current;
+    const trigger = triggerRef.current;
+    const { scrollX, scrollY } = window;
+    const body = document.body.style;
+    const previous = { position: body.position, top: body.top, left: body.left, right: body.right };
+
+    // Keep the list visually in place while Safari moves focus to the dialog.
+    Object.assign(body, { position: "fixed", top: `-${scrollY}px`, left: "0", right: "0" });
+    heading.setAttribute("autofocus", "");
     dialog.showModal();
-    root.style.overflow = "hidden";
+    heading.focus({ preventScroll: true });
+
     return () => {
       dialog.close();
-      root.style.overflow = previousOverflow;
+      Object.assign(body, previous);
+      if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+        window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+      }
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
-  }, []);
+  }, [triggerRef]);
 
   function dismiss() {
     dialogRef.current.close();
@@ -67,13 +80,14 @@ function MobileFilterSheet({ onClose, ...props }) {
         }}
         onTouchCancel={() => { gestureStart.current = null; }}
       />
-      <DemonListFilters {...props} onDone={dismiss} />
+      <DemonListFilters {...props} onDone={dismiss} headingRef={headingRef} />
     </dialog>
   );
 }
 
 export function MobileDemonListToolbar(props) {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const triggerRef = useRef(null);
   const { filters, archiveTotal, matchingCount, latestDemon, onLatestDemonClick, onFilterChange } = props;
   const activeFilters = [filters.yearView, filters.device, filters.difficulty, filters.segment]
     .filter(value => value && value !== "all").length;
@@ -86,7 +100,7 @@ export function MobileDemonListToolbar(props) {
       <div className="demon-mobile-toolbar">
         <div className="demon-mobile-toolbar-controls">
           <DemonFilterSearch query={filters.query} onChange={value => onFilterChange("query", value)} compact />
-          <button type="button" className="demon-mobile-filter-trigger"
+          <button ref={triggerRef} type="button" className="demon-mobile-filter-trigger"
             aria-label={activeFilters ? `Filters (${activeFilters} active)` : "Filters"}
             aria-haspopup="dialog" aria-expanded={filtersOpen}
             aria-controls={filtersOpen ? "demon-mobile-filters" : undefined}
@@ -100,7 +114,7 @@ export function MobileDemonListToolbar(props) {
           {latestDemon && <button className="demon-filter-latest" type="button" onClick={onLatestDemonClick}>Latest: <strong>{latestDemon}</strong></button>}
         </div>
       </div>
-      {filtersOpen && <MobileFilterSheet {...props} onClose={() => setFiltersOpen(false)} />}
+      {filtersOpen && <MobileFilterSheet {...props} triggerRef={triggerRef} onClose={() => setFiltersOpen(false)} />}
     </>
   );
 }
@@ -134,7 +148,7 @@ function MobilePreview() {
 
 export function DemonListFilters({
   filters, viewMode, showViewSelector, difficulties, archiveTotal, matchingCount, visibleCount,
-  latestDemon, onLatestDemonClick, onFilterChange, onViewChange, onReset, onDone
+  latestDemon, onLatestDemonClick, onFilterChange, onViewChange, onReset, onDone, headingRef
 }) {
   const advancedActive = ADVANCED.some(([value]) => value === filters.yearView);
   const numberOfResults = visibleCount < matchingCount
@@ -146,7 +160,7 @@ export function DemonListFilters({
   return (
     <aside className="demon-filter-panel" aria-labelledby="demon-filter-heading">
       <div className="demon-filter-heading">
-        <h2 id="demon-filter-heading">Filters</h2>
+        <h2 id="demon-filter-heading" ref={headingRef} tabIndex={onDone ? -1 : undefined}>Filters</h2>
         {!onDone && <dl className="demon-filter-summary">
           <div><dt>Total Demons</dt><dd>{formatNumber(archiveTotal)}</dd></div>
           <div>

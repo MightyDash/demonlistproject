@@ -184,6 +184,8 @@ it("keeps the mobile archive in banner view and applies filters without closing 
 
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));
   const dialog = screen.getByRole("dialog", { name: "Filters" });
+  expect(within(dialog).getByRole("heading", { name: "Filters" })).toHaveFocus();
+  expect(document.body).toHaveStyle({ position: "fixed" });
   fireEvent.change(within(dialog).getByRole("combobox", { name: "Year" }), { target: { value: "2025" } });
   expect(window.location.search).toBe("?year=2025");
   expect(dialog).toBeVisible();
@@ -191,7 +193,8 @@ it("keeps the mobile archive in banner view and applies filters without closing 
 
   fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Filters (1 active)" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Filters (1 active)" })).toHaveFocus();
+  expect(document.body.style.position).toBe("");
   expect(within(screen.getByRole("main")).getByRole("button", { name: /Flurry/ })).toHaveClass("banner-card");
 });
 
