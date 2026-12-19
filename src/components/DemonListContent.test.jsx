@@ -107,6 +107,20 @@ describe("DemonListContent", () => {
     expect(panel).toBeVisible();
   });
 
+  it("shows a spinner in Latest while the name loads", () => {
+    const { props, rerender } = renderContent({ apiLatestDemon: "", latestLoading: true });
+    const panel = within(screen.getByRole("complementary", { name: "Filters" }));
+    expect(panel.getByRole("status", { name: "Loading latest demon" })).toBeVisible();
+
+    rerender(<DemonListContent {...props} apiLatestDemon="Bloodbath" latestLoading={false} />);
+    expect(panel.queryByRole("status", { name: "Loading latest demon" })).not.toBeInTheDocument();
+    expect(panel.getByRole("button", { name: "Latest: Bloodbath" })).toBeVisible();
+
+    rerender(<DemonListContent {...props} latestLoading={false} />);
+    expect(panel.queryByRole("status", { name: "Loading latest demon" })).not.toBeInTheDocument();
+    expect(panel.getByText("Unavailable")).toBeVisible();
+  });
+
   it("shows live demon list errors with a non-submit retry button", () => {
     const onRetryDemonList = vi.fn();
     renderContent({

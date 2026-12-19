@@ -126,6 +126,7 @@ export default function App() {
   const [levelIdSort, setLevelIdSort] = useState("newest");
   const [tierFilter, setTierFilter] = useState("");
   const [apiLatestDemon, setApiLatestDemon] = useState(() => initialDemonData?.apiLatestDemon || "");
+  const [latestLoading, setLatestLoading] = useState(Boolean(SHEET_API_URL));
   const [siteVersion, setSiteVersion] = useState(() => initialDemonData?.siteVersion || DEFAULT_SITE_VERSION);
   const [siteChangelog, setSiteChangelog] = useState(() => initialDemonData?.siteChangelog || DEFAULT_SITE_CHANGELOG);
   const [futureListIds, setFutureListIds] = useState(() => initialDemonData?.futureListIds || []);
@@ -363,6 +364,7 @@ export default function App() {
       : null;
 
     if (!silent && !hasLoadedLiveDemonDataRef.current) setSource("loading");
+    if (!background && !apiLatestDemon) setLatestLoading(true);
 
     try {
       const options = { signal: controller.signal, cache: "no-store" };
@@ -434,6 +436,7 @@ export default function App() {
       if (timeoutId !== null) window.clearTimeout(timeoutId);
       if (demonDataLoadRef.current.id === requestId) {
         demonDataLoadRef.current.controller = null;
+        setLatestLoading(false);
       }
     }
   }
@@ -818,6 +821,7 @@ export default function App() {
       hasMoreDemons={hasMoreDemons}
       onLoadMore={() => setVisibleDemonCount(count => count + MOBILE_DEMON_BATCH_SIZE)}
       apiLatestDemon={apiLatestDemon}
+      latestLoading={latestLoading}
       onLatestDemonClick={handleLatestDemonClick}
       demonListError={demonListError}
       onRetryDemonList={() => loadDemonData()}

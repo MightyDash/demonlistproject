@@ -144,6 +144,22 @@
   text-decoration: underline;
 }
 
+.demon-filter-latest-loading {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--obs-purple-bright);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demon-filter-latest-loading svg {
+    animation: demon-filter-latest-spin .8s linear infinite;
+  }
+
+  @keyframes demon-filter-latest-spin {
+    to { transform: rotate(360deg); }
+  }
+}
+
 .demon-filter-result-count {
   margin: 0;
 }

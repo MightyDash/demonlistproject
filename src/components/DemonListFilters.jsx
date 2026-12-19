@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Search, SlidersHorizontal, Smartphone } from "lucide-react";
+import { LoaderCircle, Search, SlidersHorizontal, Smartphone } from "lucide-react";
 import { DEVICE_OPTIONS } from "../deviceUtils.js";
 import { formatNumber } from "../demonUtils.js";
 import "./DemonListFilters.css";
@@ -148,7 +148,7 @@ function MobilePreview() {
 
 export function DemonListFilters({
   filters, viewMode, showViewSelector, difficulties, archiveTotal, matchingCount, visibleCount,
-  latestDemon, onLatestDemonClick, onFilterChange, onViewChange, onReset, onDone, headingRef
+  latestDemon, latestLoading, onLatestDemonClick, onFilterChange, onViewChange, onReset, onDone, headingRef
 }) {
   const advancedActive = ADVANCED.some(([value]) => value === filters.yearView);
   const numberOfResults = visibleCount < matchingCount
@@ -168,7 +168,11 @@ export function DemonListFilters({
             <dd>{latestDemon ? (
               <button type="button" className="demon-filter-latest" onClick={onLatestDemonClick}
                 aria-label={`Latest: ${latestDemon}`}>{latestDemon}</button>
-            ) : "—"}</dd>
+            ) : latestLoading ? (
+              <span className="demon-filter-latest-loading" role="status" aria-label="Loading latest demon">
+                <LoaderCircle size={16} aria-hidden="true" />
+              </span>
+            ) : "Unavailable"}</dd>
           </div>
         </dl>}
         {!onDone && (matchingCount !== archiveTotal || visibleCount !== matchingCount || filters.yearView === "future") && (

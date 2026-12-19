@@ -40,6 +40,7 @@ export function DemonListContent({
   hasMoreDemons,
   onLoadMore,
   apiLatestDemon,
+  latestLoading = false,
   onLatestDemonClick,
   demonListError,
   onRetryDemonList,
@@ -148,6 +149,7 @@ export function DemonListContent({
                 matchingCount={totalCount}
                 visibleCount={filtered.length}
                 latestDemon={apiLatestDemon}
+                latestLoading={latestLoading}
                 onLatestDemonClick={onLatestDemonClick}
                 onFilterChange={updateFilter}
                 onViewChange={setViewMode}
