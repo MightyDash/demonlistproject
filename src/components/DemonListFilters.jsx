@@ -8,6 +8,14 @@ const YEARS = ["2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018"];
 const SEGMENTS = [["all", "All"], ["main", "Main"], ["extended", "Extended"], ["legacy", "Legacy"]];
 const ADVANCED = [["future", "Future List"], ["duration", "Length"], ["level-id", "Level ID"], ["tier", "Tier"]];
 
+function LatestDemonSpinner() {
+  return (
+    <span className="demon-filter-latest-loading" role="status" aria-label="Loading latest demon">
+      <LoaderCircle size={16} aria-hidden="true" />
+    </span>
+  );
+}
+
 function DemonFilterSearch({ query, onChange, compact = false }) {
   return (
     <label className={compact ? "demon-mobile-search-label" : undefined}>
@@ -88,7 +96,7 @@ function MobileFilterSheet({ onClose, triggerRef, ...props }) {
 export function MobileDemonListToolbar(props) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const triggerRef = useRef(null);
-  const { filters, archiveTotal, matchingCount, latestDemon, onLatestDemonClick, onFilterChange } = props;
+  const { filters, archiveTotal, matchingCount, latestDemon, latestLoading, onLatestDemonClick, onFilterChange } = props;
   const activeFilters = [filters.yearView, filters.device, filters.difficulty, filters.segment]
     .filter(value => value && value !== "all").length;
   const resultCount = matchingCount < archiveTotal && filters.yearView !== "future"
@@ -111,7 +119,9 @@ export function MobileDemonListToolbar(props) {
         </div>
         <div className="demon-mobile-toolbar-status">
           <span>{resultCount}</span>
-          {latestDemon && <button className="demon-filter-latest" type="button" onClick={onLatestDemonClick}>Latest: <strong>{latestDemon}</strong></button>}
+          {latestDemon ? (
+            <button className="demon-filter-latest" type="button" onClick={onLatestDemonClick}>Latest: <strong>{latestDemon}</strong></button>
+          ) : latestLoading && <LatestDemonSpinner />}
         </div>
       </div>
       {filtersOpen && <MobileFilterSheet {...props} triggerRef={triggerRef} onClose={() => setFiltersOpen(false)} />}
@@ -168,11 +178,7 @@ export function DemonListFilters({
             <dd>{latestDemon ? (
               <button type="button" className="demon-filter-latest" onClick={onLatestDemonClick}
                 aria-label={`Latest: ${latestDemon}`}>{latestDemon}</button>
-            ) : latestLoading ? (
-              <span className="demon-filter-latest-loading" role="status" aria-label="Loading latest demon">
-                <LoaderCircle size={16} aria-hidden="true" />
-              </span>
-            ) : "Unavailable"}</dd>
+            ) : latestLoading ? <LatestDemonSpinner /> : "Unavailable"}</dd>
           </div>
         </dl>}
         {!onDone && (matchingCount !== archiveTotal || visibleCount !== matchingCount || filters.yearView === "future") && (
