@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DemonListContent } from "./DemonListContent.jsx";
 
@@ -55,6 +55,10 @@ function renderContent(overrides = {}) {
     setSegment: vi.fn(),
     yearView: "all",
     setYearView: vi.fn(),
+    durationSort: "longest",
+    setDurationSort: vi.fn(),
+    levelIdSort: "newest",
+    setLevelIdSort: vi.fn(),
     viewMode: "banner",
     setViewMode: vi.fn(),
     filtered: demons,
@@ -79,14 +83,28 @@ function renderContent(overrides = {}) {
 }
 
 describe("DemonListContent", () => {
-  it("offers device filtering between search and difficulty", () => {
-    const setDevice = vi.fn();
-    const setDeviceOpen = vi.fn();
-    renderContent({ deviceOpen: true, setDevice, setDeviceOpen });
+  it("keeps the right panel visible and applies search, filters and view changes immediately", () => {
+    const { props } = renderContent({ showViewSelector: true });
+    const panel = screen.getByRole("complementary", { name: "Filters" });
+    const filters = within(panel);
+    fireEvent.change(filters.getByRole("searchbox"), { target: { value: "Acu" } });
+    expect(props.setQuery).toHaveBeenCalledWith("Acu");
+    fireEvent.change(filters.getByRole("combobox", { name: "Device" }), { target: { value: "Laptop" } });
+    expect(props.setDevice).toHaveBeenCalledWith("Laptop");
+    fireEvent.click(filters.getByRole("button", { name: "Sheet View" }));
+    expect(props.setViewMode).toHaveBeenCalledWith("sheet");
+    expect(panel).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Apply filters" })).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Laptop" }));
-    expect(setDevice).toHaveBeenCalledWith("Laptop");
-    expect(setDeviceOpen).toHaveBeenCalledWith(false);
+  it("resets the filters immediately without closing the panel", () => {
+    const { props } = renderContent({ query: "Acu", device: "Laptop" });
+    const panel = screen.getByRole("complementary", { name: "Filters" });
+    fireEvent.click(within(panel).getByRole("button", { name: "Reset all" }));
+    expect(props.setQuery).toHaveBeenCalledWith("");
+    expect(props.setDevice).toHaveBeenCalledWith("all");
+    expect(panel).toBeVisible();
   });
 
   it("shows live demon list errors with a non-submit retry button", () => {
@@ -185,8 +203,7 @@ describe("DemonListContent", () => {
     const setYearView = vi.fn();
     renderContent({ setYearView });
 
-    fireEvent.click(screen.getByRole("button", { name: /Year: 2026/ }));
-    fireEvent.click(screen.getByRole("button", { name: "2018" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Year" }), { target: { value: "2018" } });
     expect(setYearView).toHaveBeenCalledWith("2018");
   });
 

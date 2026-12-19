@@ -1,0 +1,252 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Search, SlidersHorizontal, Smartphone } from "lucide-react";
+import { DEVICE_OPTIONS } from "../deviceUtils.js";
+import { formatNumber } from "../demonUtils.js";
+import "./DemonListFilters.css";
+
+const YEARS = ["2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018"];
+const SEGMENTS = [["all", "All"], ["main", "Main"], ["extended", "Extended"], ["legacy", "Legacy"]];
+const ADVANCED = [["future", "Future List"], ["duration", "Length"], ["level-id", "Level ID"], ["tier", "Tier"]];
+
+function DemonFilterSearch({ query, onChange, compact = false }) {
+  return (
+    <label className={compact ? "demon-mobile-search-label" : undefined}>
+      {!compact && "Search"}
+      <span className="demon-filter-search">
+        <Search size={17} aria-hidden="true" />
+        <input type="search" aria-label={compact ? "Search" : undefined}
+          autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+          value={query} onChange={event => onChange(event.target.value)}
+          placeholder="Search demon, creator or ID..." />
+      </span>
+    </label>
+  );
+}
+
+function MobileFilterSheet({ onClose, ...props }) {
+  const dialogRef = useRef(null);
+  const gestureStart = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    dialog.showModal();
+    root.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      root.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  function dismiss() {
+    dialogRef.current.close();
+    onClose();
+  }
+
+  return (
+    <dialog
+      id="demon-mobile-filters"
+      ref={dialogRef}
+      className="demon-mobile-filter-sheet"
+      aria-labelledby="demon-filter-heading"
+      onCancel={event => {
+        event.preventDefault();
+        dismiss();
+      }}
+      onClick={event => {
+        if (event.target === event.currentTarget) dismiss();
+      }}
+    >
+      <div className="demon-mobile-filter-handle" aria-hidden="true"
+        onTouchStart={event => { gestureStart.current = event.touches[0]?.clientY ?? null; }}
+        onTouchEnd={event => {
+          const start = gestureStart.current;
+          gestureStart.current = null;
+          if (start !== null && event.changedTouches[0]?.clientY - start >= 55) dismiss();
+        }}
+        onTouchCancel={() => { gestureStart.current = null; }}
+      />
+      <DemonListFilters {...props} onDone={dismiss} />
+    </dialog>
+  );
+}
+
+export function MobileDemonListToolbar(props) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const { filters, archiveTotal, matchingCount, latestDemon, onLatestDemonClick, onFilterChange } = props;
+  const activeFilters = [filters.yearView, filters.device, filters.difficulty, filters.segment]
+    .filter(value => value && value !== "all").length;
+  const resultCount = matchingCount < archiveTotal && filters.yearView !== "future"
+    ? `${formatNumber(matchingCount)} of ${formatNumber(archiveTotal)} demons`
+    : `${formatNumber(matchingCount)} demons`;
+
+  return (
+    <>
+      <div className="demon-mobile-toolbar">
+        <div className="demon-mobile-toolbar-controls">
+          <DemonFilterSearch query={filters.query} onChange={value => onFilterChange("query", value)} compact />
+          <button type="button" className="demon-mobile-filter-trigger"
+            aria-label={activeFilters ? `Filters (${activeFilters} active)` : "Filters"}
+            aria-haspopup="dialog" aria-expanded={filtersOpen}
+            aria-controls={filtersOpen ? "demon-mobile-filters" : undefined}
+            onClick={() => setFiltersOpen(true)}>
+            <SlidersHorizontal size={20} aria-hidden="true" />
+            {activeFilters > 0 && <span aria-hidden="true">{activeFilters}</span>}
+          </button>
+        </div>
+        <div className="demon-mobile-toolbar-status">
+          <span>{resultCount}</span>
+          {latestDemon && <button className="demon-filter-latest" type="button" onClick={onLatestDemonClick}>Latest: <strong>{latestDemon}</strong></button>}
+        </div>
+      </div>
+      {filtersOpen && <MobileFilterSheet {...props} onClose={() => setFiltersOpen(false)} />}
+    </>
+  );
+}
+
+function MobilePreview() {
+  const dialogRef = useRef(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  function showPreview() {
+    dialogRef.current.showModal();
+    setPreviewOpen(true);
+  }
+
+  return (
+    <>
+      <button type="button" className="demon-mobile-preview-button" aria-haspopup="dialog" onClick={showPreview}>
+        <Smartphone size={16} aria-hidden="true" />
+        Mobile preview
+      </button>
+      <dialog ref={dialogRef} className="demon-mobile-preview-dialog"
+        aria-labelledby="demon-mobile-preview-title" onClose={() => setPreviewOpen(false)}>
+        <div className="demon-mobile-preview-heading">
+          <strong id="demon-mobile-preview-title">Mobile preview · 393 px</strong>
+          <button type="button" onClick={() => dialogRef.current.close()}>Close</button>
+        </div>
+        {previewOpen && <iframe title="Mobile Demon List" src="/" />}
+      </dialog>
+    </>
+  );
+}
+
+export function DemonListFilters({
+  filters, viewMode, showViewSelector, difficulties, archiveTotal, matchingCount, visibleCount,
+  latestDemon, onLatestDemonClick, onFilterChange, onViewChange, onReset, onDone
+}) {
+  const advancedActive = ADVANCED.some(([value]) => value === filters.yearView);
+  const numberOfResults = visibleCount < matchingCount
+    ? `${formatNumber(visibleCount)} of ${formatNumber(matchingCount)} demons shown`
+    : matchingCount < archiveTotal && filters.yearView !== "future"
+      ? `${formatNumber(matchingCount)} of ${formatNumber(archiveTotal)} demons shown`
+      : `${formatNumber(matchingCount)} demons shown`;
+
+  return (
+    <aside className="demon-filter-panel" aria-labelledby="demon-filter-heading">
+      <div className="demon-filter-heading">
+        <h2 id="demon-filter-heading">Filters</h2>
+        {!onDone && <dl className="demon-filter-summary">
+          <div><dt>Total Demons</dt><dd>{formatNumber(archiveTotal)}</dd></div>
+          <div>
+            <dt>Latest</dt>
+            <dd>{latestDemon ? (
+              <button type="button" className="demon-filter-latest" onClick={onLatestDemonClick}
+                aria-label={`Latest: ${latestDemon}`}>{latestDemon}</button>
+            ) : "—"}</dd>
+          </div>
+        </dl>}
+        {!onDone && (matchingCount !== archiveTotal || visibleCount !== matchingCount || filters.yearView === "future") && (
+          <p className="demon-filter-result-count">{numberOfResults}</p>
+        )}
+      </div>
+
+      <div className="demon-filter-fields">
+        {!onDone && <DemonFilterSearch query={filters.query} onChange={value => onFilterChange("query", value)} />}
+
+        {showViewSelector && (
+          <div className="demon-filter-choices" role="group" aria-label="Demon List view">
+            <button type="button" aria-pressed={viewMode === "banner" || filters.yearView === "future"} onClick={() => onViewChange("banner")}>Banner View</button>
+            <button type="button" aria-pressed={viewMode === "sheet" && filters.yearView !== "future"} disabled={filters.yearView === "future"}
+              title={filters.yearView === "future" ? "Sheet View is available for completed demons." : undefined}
+              onClick={() => onViewChange("sheet")}>Sheet View</button>
+          </div>
+        )}
+
+        <label>
+          Year
+          <select value={advancedActive ? "" : filters.yearView} onChange={event => onFilterChange("yearView", event.target.value)}>
+            {advancedActive && <option value="" disabled>Advanced filter active</option>}
+            <option value="all">2026 List</option>
+            {filters.yearView !== "all" && !advancedActive && !YEARS.includes(filters.yearView) && (
+              <option value={filters.yearView}>{filters.yearView}</option>
+            )}
+            {YEARS.map(year => <option key={year} value={year}>{year}</option>)}
+          </select>
+        </label>
+        <label>
+          Device
+          <select value={filters.device} onChange={event => onFilterChange("device", event.target.value)}>
+            <option value="all">All devices</option>
+            {DEVICE_OPTIONS.map(option => <option key={option}>{option}</option>)}
+          </select>
+        </label>
+        <label>
+          Difficulty
+          <select value={filters.difficulty} onChange={event => onFilterChange("difficulty", event.target.value)}>
+            {difficulties.map(option => <option key={option} value={option}>{option === "all" ? "All difficulties" : option}</option>)}
+          </select>
+        </label>
+        <fieldset>
+          <legend>List section</legend>
+          <div className="demon-filter-choices">
+            {SEGMENTS.map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={filters.segment === value}
+                onClick={() => onFilterChange("segment", value)}>{label}</button>
+            ))}
+          </div>
+        </fieldset>
+
+        <details className="demon-filter-advanced" open={advancedActive || undefined}>
+          <summary>Advanced filters</summary>
+          <div className="demon-filter-choices">
+            {ADVANCED.map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={filters.yearView === value}
+                onClick={() => onFilterChange("yearView", filters.yearView === value ? "all" : value)}>{label}</button>
+            ))}
+          </div>
+          {filters.yearView === "duration" && (
+            <label>Sort by length
+              <select value={filters.durationSort} onChange={event => onFilterChange("durationSort", event.target.value)}>
+                <option value="longest">Longest to shortest</option>
+                <option value="shortest">Shortest to longest</option>
+              </select>
+            </label>
+          )}
+          {filters.yearView === "level-id" && (
+            <label>Sort by Level ID
+              <select value={filters.levelIdSort} onChange={event => onFilterChange("levelIdSort", event.target.value)}>
+                <option value="newest">Newest to oldest</option>
+                <option value="oldest">Oldest to newest</option>
+              </select>
+            </label>
+          )}
+          {filters.yearView === "tier" && (
+            <label>Find a tier
+              <input type="text" value={filters.tierFilter} onChange={event => onFilterChange("tierFilter", event.target.value)}
+                placeholder="3,21  •  2 > 16  •  5" autoComplete="off" />
+              <small>Use an exact tier, a range, or a whole tier.</small>
+            </label>
+          )}
+        </details>
+      </div>
+
+      <div className="demon-filter-footer">
+        <button type="button" onClick={onReset}>Reset all</button>
+        {showViewSelector && !onDone && <MobilePreview />}
+        {onDone && <button className="demon-mobile-filter-done" type="button" onClick={onDone}>Done</button>}
+      </div>
+    </aside>
+  );
+}

@@ -109,7 +109,7 @@ export function AppHeader({
           : "Loading";
 
   const usesCompactPageHeader =
-    progressView || collectionsView || statisticsView || finderView || timelineView;
+    listActive || progressView || collectionsView || statisticsView || finderView || timelineView;
 
   return (
     <>
@@ -240,7 +240,7 @@ export function AppHeader({
 
       {usesCompactPageHeader && (
         <button
-          className="compact-page-menu-button"
+          className={`compact-page-menu-button${listActive ? " archive-menu-button" : ""}`}
           onClick={() =>
             setMobileNavOpen(open => !open)
           }
@@ -253,31 +253,7 @@ export function AppHeader({
         </button>
       )}
 
-      {!usesCompactPageHeader &&
-        (listActive ? (
-          <section className="archive-overview">
-            <header className="hero observatory-hero archive-title-panel">
-              <button
-                className="observatory-menu-button"
-                onClick={() =>
-                  setMobileNavOpen(open => !open)
-                }
-                type="button"
-                aria-label="Open navigation"
-                aria-expanded={mobileNavOpen}
-                aria-controls="site-navigation"
-              >
-                <Menu size={23} />
-              </button>
-
-              <div className="observatory-hero-copy">
-                <div className="hero-title-row">
-                  <h1>Moik&apos;s Demon List</h1>
-                </div>
-              </div>
-            </header>
-          </section>
-        ) : (
+      {!usesCompactPageHeader && (
           <header className="hero observatory-hero">
             <button
               className="observatory-menu-button"
@@ -315,7 +291,7 @@ export function AppHeader({
               <span className="observatory-gem" />
             </div>
           </header>
-        ))}
+      )}
 
       {showVersionInfo && (
         <div

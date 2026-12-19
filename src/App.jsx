@@ -120,9 +120,7 @@ export default function App() {
   const [source, setSource] = useState(() => initialDemonData ? "cache" : "loading");
   const [query, setQuery] = useState("");
   const [device, setDevice] = useState("all");
-  const [deviceOpen, setDeviceOpen] = useState(false);
   const [difficulty, setDifficulty] = useState("all");
-  const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [segment, setSegment] = useState("all");
   const [yearView, setYearView] = useState("all");
   const [durationSort, setDurationSort] = useState("longest");
@@ -140,7 +138,7 @@ export default function App() {
   const [isMobileView, setIsMobileView] = useState(getInitialMobileView);
   const [isDesktopView, setIsDesktopView] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP_MEDIA_QUERY).matches);
   const [desktopListView, setDesktopListView] = useState(readDesktopListView);
-  const viewMode = isMobileView ? "grid" : isDesktopView && yearView !== "future" && yearView !== "progress" ? desktopListView : "banner";
+  const viewMode = isDesktopView && yearView !== "future" && yearView !== "progress" ? desktopListView : "banner";
   const [requestView, setRequestView] = useState(false);
   const [progressView, setProgressView] = useState(false);
   const [collectionsView, setCollectionsView] = useState(false);
@@ -192,9 +190,7 @@ export default function App() {
       const filters = parseSharedFilters(page.search, { progress: isProgressRoute });
       setQuery(filters.query);
       setDevice(filters.device);
-      setDeviceOpen(false);
       setDifficulty(filters.difficulty);
-      setDifficultyOpen(false);
       setSegment(filters.segment);
       setYearView(filters.yearView);
       setDurationSort(filters.durationSort);
@@ -415,7 +411,7 @@ export default function App() {
 
   useEffect(() => {
     setVisibleDemonCount(MOBILE_DEMON_BATCH_SIZE);
-  }, [query, difficulty, segment, yearView, tierFilter, viewMode, isMobileView]);
+  }, [query, device, difficulty, segment, yearView, tierFilter, viewMode, isMobileView]);
 
   function changeDesktopListView(mode) {
     setDesktopListView(mode);
@@ -426,8 +422,8 @@ export default function App() {
     }
   }
 
-  const needsStatistics = statisticsView || viewMode === "sheet";
-  const statistics = useMemo(() => needsStatistics ? buildDemonStatistics(demons) : null, [demons, needsStatistics]);
+  const statistics = useMemo(() => statisticsView ? buildDemonStatistics(demons) : null, [demons, statisticsView]);
+  const archiveTotal = useMemo(() => demons.filter(demon => !isInProgressDemon(demon)).length, [demons]);
 
   async function loadDemonData({ silent = false, background = false } = {}) {
     if (!SHEET_API_URL) {
@@ -750,46 +746,9 @@ export default function App() {
     visibleDemonCount < filtered.length;
 
   function handleLatestDemonClick() {
-    const latestName = String(apiLatestDemon || "").trim();
-    if (!latestName) return;
-
-    const latest = demons.find(
-      demon => demon.name.toLowerCase() === latestName.toLowerCase()
-    );
-
-    if (!latest) return;
-
-    const sortedDemons = demons
-      .slice()
-      .sort((a, b) => comparePlacements(a.placement, b.placement));
-    const latestIndex = sortedDemons.findIndex(
-      demon => demon.id === latest.id && demon.name === latest.name
-    );
-
-    setQuery("");
-    setDevice("all");
-    setDifficulty("all");
-    setSegment("all");
-    setYearView("all");
-
-    if (latestIndex >= 0) {
-      setVisibleDemonCount(
-        Math.max(
-          MOBILE_DEMON_BATCH_SIZE,
-          Math.ceil((latestIndex + 1) / MOBILE_DEMON_BATCH_SIZE) * MOBILE_DEMON_BATCH_SIZE
-        )
-      );
-    }
-
-    window.setTimeout(() => {
-      const escapedId = window.CSS?.escape ? window.CSS.escape(latest.id) : latest.id;
-      const card = document.querySelector(`[data-demon-id="${escapedId}"]`);
-      if (!card) return;
-
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
-      card.classList.add("grid-card-highlight");
-      window.setTimeout(() => card.classList.remove("grid-card-highlight"), 1800);
-    }, 80);
+    const latestName = String(apiLatestDemon || "").trim().toLowerCase();
+    const latest = demons.find(demon => demon.name.toLowerCase() === latestName);
+    if (latest) openDemonDetail(latest);
   }
 
   function openDemonDetail(demon) {
@@ -931,12 +890,8 @@ export default function App() {
       setQuery={setQuery}
       device={device}
       setDevice={setDevice}
-      deviceOpen={deviceOpen}
-      setDeviceOpen={setDeviceOpen}
       difficulty={difficulty}
       setDifficulty={setDifficulty}
-      difficultyOpen={difficultyOpen}
-      setDifficultyOpen={setDifficultyOpen}
       difficulties={difficulties}
       segment={segment}
       setSegment={setSegment}
@@ -951,9 +906,9 @@ export default function App() {
       viewMode={viewMode}
       setViewMode={changeDesktopListView}
       showViewSelector={isDesktopView}
-      classicCount={statistics?.total}
-      allDemons={demons}
-      timelineEntries={timelineEntries}
+      mobileLayout={isMobileView}
+      preferredViewMode={desktopListView}
+      archiveTotal={archiveTotal}
       filtered={displayedDemons}
       totalCount={filtered.length}
       hasMoreDemons={hasMoreDemons}

@@ -1,129 +1,16 @@
-.demon-view-selector {
-  display: none;
-}
-
 @media (min-width: 981px) {
-  .demon-view-selector {
-    display: flex;
-    gap: 3px;
-    margin-inline-end: 8px;
-    padding: 3px;
-    border: 1px solid var(--obs-line);
-    border-radius: 9px;
-    background: rgba(var(--site-base, 11, 12, 21), .65);
-  }
-
-  .demon-view-selector button {
-    padding: 5px 9px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--obs-muted);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .demon-view-selector button[aria-pressed="true"] {
-    border-color: rgba(var(--site-accent-bright, 183, 144, 255), .35);
-    background: rgba(var(--site-accent-bright, 159, 124, 255), .2);
-    color: var(--text);
-  }
-
-  .demon-view-selector button:disabled {
-    opacity: .55;
-    cursor: default;
-  }
-
   .demon-sheet {
-    display: grid;
-    grid-template-columns: minmax(155px, 16%) minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(8px, .85vw, 16px);
-    padding: clamp(8px, .85vw, 16px);
-    font-size: .86rem;
-  }
-
-  .demon-sheet-summary,
-  .demon-sheet-scroll {
-    border: 1px solid var(--obs-line);
-    border-radius: 11px;
-    background: rgb(var(--site-base, 18, 20, 32));
+    flex: 1;
     min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    font-size: .86rem;
+    scrollbar-color: rgb(var(--site-accent-deep, 120, 85, 175)) transparent;
   }
 
-  .demon-sheet-summary h2,
   .demon-sheet-table th {
     background: rgb(var(--site-surface, 42, 33, 72));
     color: var(--text);
-  }
-
-  .demon-sheet-summary h2 {
-    margin: 0;
-    padding: 9px 12px;
-    border-radius: 10px 10px 0 0;
-    font-size: clamp(1.05rem, 1.45vw, 1.6rem);
-  }
-
-  .demon-sheet-summary > :is(div, dl) {
-    margin: 0 12px;
-    padding: 10px 0;
-  }
-
-  .demon-sheet-summary > :is(div, dl) + :is(div, dl) {
-    border-top: 1px solid var(--obs-line);
-  }
-
-  .demon-sheet-summary :is(p, dd, ul, h3) {
-    margin: 0;
-  }
-
-  .demon-sheet-summary dt,
-  .demon-sheet-summary h3 {
-    color: var(--obs-muted);
-    font-size: inherit;
-  }
-
-  .demon-sheet-summary dd {
-    font-weight: 750;
-  }
-
-  .demon-sheet-summary dd + dt,
-  .demon-sheet-summary p + p {
-    margin-top: 5px;
-  }
-
-  .demon-sheet-summary ul {
-    display: grid;
-    gap: 3px;
-    padding: 5px 0 0;
-    list-style: none;
-  }
-
-  .demon-sheet-summary li { overflow-wrap: anywhere; }
-  .demon-sheet-summary [data-accent="gold"] { color: #ffd467; }
-  .demon-sheet-summary [data-accent="purple"] { color: var(--obs-purple-bright); }
-  .demon-sheet-summary [data-accent="red"] { color: #ff7588; }
-
-  .demon-sheet-milestone {
-    max-width: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    text-decoration: underline;
-    text-underline-offset: .15em;
-    cursor: pointer;
-  }
-
-  .demon-sheet-milestone:hover { color: var(--obs-purple-bright); }
-
-  .demon-sheet-scroll {
-    max-height: max(240px, calc(100svh - 365px));
-    overflow: auto;
-    scrollbar-color: rgb(var(--site-accent-deep, 120, 85, 175)) rgb(var(--site-base, 25, 23, 37));
   }
 
   .demon-sheet-table {
@@ -197,8 +84,7 @@
   }
 
   .demon-sheet-name:focus-visible,
-  .demon-sheet-scroll:focus-visible,
-  .demon-view-selector button:focus-visible {
+  .demon-sheet:focus-visible {
     outline: 2px solid var(--obs-purple-bright);
     outline-offset: -2px;
   }

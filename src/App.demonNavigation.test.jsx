@@ -12,6 +12,10 @@ const demons = [
   { id: "345", name: "Still tracking", status: "IN PROGRESS", progressCategory: "ON HOLD", progressPercent: 45 }
 ];
 
+function getFilters() {
+  return within(screen.getByRole("complementary", { name: "Filters" }));
+}
+
 beforeEach(() => {
   vi.stubGlobal("matchMedia", vi.fn(() => ({
     matches: false,
@@ -23,7 +27,7 @@ beforeEach(() => {
     if (options?.method === "POST") return { success: true, requests: [] };
     const view = new URL(url).searchParams.get("view");
     if (view === "progress-history") return { entries: [] };
-    return { demons };
+    return { demons, latestDemon: "Flurry" };
   });
 });
 
@@ -135,8 +139,7 @@ it("checks the list revision every 15 seconds and updates the open card without 
   try {
     await act(async () => {});
     expect(document.documentElement).toHaveAttribute("data-theme", "doomsday");
-    const search = screen.getByRole("searchbox");
-    fireEvent.change(search, { target: { value: "Supersonic" } });
+    fireEvent.change(getFilters().getByRole("searchbox"), { target: { value: "Supersonic" } });
     fireEvent.click(screen.getByRole("button", { name: /Supersonic/ }));
 
     await act(async () => { await vi.advanceTimersByTimeAsync(14_999); });
@@ -158,12 +161,38 @@ it("checks the list revision every 15 seconds and updates the open card without 
     expect(revisionChecks).toBe(3);
     expect(listRequests).toBe(2);
     expect(screen.getByRole("heading", { level: 2, name: "Supersonic updated" })).toBeVisible();
-    expect(search).toHaveValue("Supersonic");
+    expect(window.history.state.returnTo).toBe("/?q=Supersonic");
     expect(window.location.pathname).toBe("/demon/4706930");
   } finally {
     unmount();
     vi.useRealTimers();
   }
+});
+
+it("keeps the mobile archive in banner view and applies filters without closing the sheet", async () => {
+  window.matchMedia.mockImplementation(query => ({
+    matches: query === "(max-width: 640px)",
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn()
+  }));
+  render(<App />);
+
+  const banner = await within(screen.getByRole("main")).findByRole("button", { name: /Flurry/ });
+  expect(banner).toHaveClass("banner-card");
+  expect(screen.getAllByRole("searchbox")).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "Latest: Flurry" })).toBeVisible();
+
+  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  const dialog = screen.getByRole("dialog", { name: "Filters" });
+  fireEvent.change(within(dialog).getByRole("combobox", { name: "Year" }), { target: { value: "2025" } });
+  expect(window.location.search).toBe("?year=2025");
+  expect(dialog).toBeVisible();
+  expect(within(dialog).queryByRole("searchbox")).not.toBeInTheDocument();
+
+  fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Filters (1 active)" })).toBeVisible();
+  expect(within(screen.getByRole("main")).getByRole("button", { name: /Flurry/ })).toHaveClass("banner-card");
 });
 
 it("shares the completed archive, existing filters and details with a persistent desktop Sheet View", async () => {
@@ -174,12 +203,12 @@ it("shares the completed archive, existing filters and details with a persistent
     removeEventListener: vi.fn()
   }));
   const app = render(<App />);
-  const search = screen.getByRole("searchbox");
-  await screen.findByText("2 demons shown");
-  expect(screen.getByRole("button", { name: /Flurry/ })).toBeInTheDocument();
+  await within(screen.getByRole("main")).findByRole("button", { name: /Flurry/ });
+  expect(screen.queryByRole("heading", { name: "Moik's Demon List" })).not.toBeInTheDocument();
 
-  fireEvent.change(search, { target: { value: "Flurry" } });
-  fireEvent.click(screen.getByRole("button", { name: "Sheet View" }));
+  const filters = getFilters();
+  fireEvent.change(filters.getByRole("searchbox"), { target: { value: "Flurry" } });
+  fireEvent.click(filters.getByRole("button", { name: "Sheet View" }));
   const table = screen.getByRole("table", { name: /List completed demons/ });
   expect(within(table).getAllByRole("columnheader").map(cell => cell.textContent)).toEqual([
     "Placement", "Demon", "Creator", "ID", "Difficulty", "Attempts", "Year", "Tier", "Tier +/-"
@@ -187,35 +216,35 @@ it("shares the completed archive, existing filters and details with a persistent
   expect(within(table).getByText("▲")).toHaveAttribute("data-trend", "up");
   expect(within(table).getByText("+0,01")).toHaveAttribute("data-trend", "up");
   expect(within(table).queryByText("Supersonic")).not.toBeInTheDocument();
-  expect(search).toHaveValue("Flurry");
-  expect(screen.getByText("Classic Demons")).toHaveTextContent("2 Classic Demons");
+  expect(window.location.search).toBe("?q=Flurry");
+  expect(getFilters().getByText("Total Demons")).toBeInTheDocument();
+  expect(getFilters().getByText("1 of 2 demons shown")).toBeInTheDocument();
+  expect(screen.queryByText("Milestones")).not.toBeInTheDocument();
 
-  fireEvent.change(search, { target: { value: "" } });
+  const yearFilters = getFilters();
+  fireEvent.change(yearFilters.getByRole("searchbox"), { target: { value: "" } });
+  fireEvent.change(yearFilters.getByRole("combobox", { name: "Year" }), { target: { value: "2025" } });
   expect(within(table).getByText("Supersonic")).toBeInTheDocument();
   expect(within(table).queryByText("Still tracking")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /Year: 2026/ }));
-  fireEvent.click(screen.getByRole("button", { name: "2025" }));
-  expect(screen.getByText("First 2025 Demon").nextElementSibling).toHaveTextContent("Supersonic (8)");
-  expect(screen.getByText("Last 2025 Demon").nextElementSibling).toHaveTextContent("Flurry (9)");
+  expect(screen.queryByText("First 2025 Demon")).not.toBeInTheDocument();
+  expect(screen.queryByText("Last 2025 Demon")).not.toBeInTheDocument();
   fireEvent.click(within(table).getByRole("button", { name: "Flurry" }));
   expect(screen.getByRole("heading", { name: "Flurry", level: 2 })).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Back to Demon List" }));
   await waitFor(() => expect(window.location.pathname).toBe("/"));
-  fireEvent.change(search, { target: { value: "Supersonic" } });
+  fireEvent.change(getFilters().getByRole("searchbox"), { target: { value: "Supersonic" } });
   expect(within(table).queryByText("Flurry")).not.toBeInTheDocument();
-  const summary = screen.getByRole("complementary", { name: "2025 List information" });
-  const milestone = within(summary).getByRole("button", { name: "Flurry" });
-  expect(milestone.closest("li")).toHaveTextContent(/^200th Demon Flurry$/);
-  fireEvent.click(milestone);
+  fireEvent.click(getFilters().getByRole("button", { name: "Latest: Flurry" }));
   expect(window.location.pathname).toBe("/demon/234");
+  expect(window.history.state.returnTo).toBe("/?q=Supersonic&year=2025");
   expect(screen.getByRole("heading", { name: "Flurry", level: 2 })).toBeInTheDocument();
 
   app.unmount();
   window.history.replaceState({}, "", "/");
   render(<App />);
   expect(await screen.findByRole("table", { name: /List completed demons/ })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Banner View" }));
+  fireEvent.click(getFilters().getByRole("button", { name: "Banner View" }));
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /Flurry/ })).toBeInTheDocument();
+  expect(within(screen.getByRole("main")).getByRole("button", { name: /Flurry/ })).toBeInTheDocument();
 });
