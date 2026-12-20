@@ -128,3 +128,40 @@
 ) select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e4e6d6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
 }
+
+.christmas-snow {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="christmas"] .christmas-snow {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .christmas-snow > span {
+    position: absolute;
+    top: -6px;
+    width: var(--snow-size);
+    height: var(--snow-size);
+    border-radius: 50%;
+    background: #fffaf3;
+    opacity: var(--snow-opacity);
+    animation: christmas-snowfall var(--snow-duration) var(--snow-delay) linear infinite;
+  }
+}
+
+@media (max-width: 760px) {
+  .christmas-snow > span:nth-child(n+13) {
+    display: none;
+  }
+}
+
+@keyframes christmas-snowfall {
+  50% { transform: translate(var(--snow-drift), calc(50vh + 6px)); }
+  100% { transform: translate(0, calc(100vh + 12px)); }
+}

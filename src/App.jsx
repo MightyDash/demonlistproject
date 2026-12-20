@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ADMIN_API_URL, SHEET_API_URL } from "./config.js";
 import { mockDemons } from "./mockData.js";
 import { AppHeader } from "./components/AppHeader.jsx";
+import { ChristmasSnow } from "./components/ChristmasSnow.jsx";
 import { CollectionsPage } from "./components/CollectionsPage.jsx";
 import { DemonListContent } from "./components/DemonListContent.jsx";
 import { DemonModal } from "./components/DemonModal.jsx";
@@ -833,6 +834,7 @@ export default function App() {
 
   return (
     <div className={`app ${timelineView ? "timeline-app" : ""} ${collectionsView ? "collections-app" : ""} ${statisticsView ? "statistics-app" : ""} ${finderView ? "finder-app" : ""}`}>
+      <ChristmasSnow />
       <AppHeader
           source={source}
           progressView={progressView}
