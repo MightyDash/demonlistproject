@@ -150,13 +150,14 @@
     height: var(--snow-size);
     border-radius: 50%;
     background: #fffaf3;
+    box-shadow: 0 0 3px rgb(255 250 243 / 45%);
     opacity: var(--snow-opacity);
     animation: christmas-snowfall var(--snow-duration) var(--snow-delay) linear infinite;
   }
 }
 
 @media (max-width: 760px) {
-  .christmas-snow > span:nth-child(n+13) {
+  .christmas-snow > span:nth-child(n+25) {
     display: none;
   }
 }
