@@ -126,6 +126,23 @@ export function buildHistoricalRanking(demons, year) {
     }));
 }
 
+const DIFFICULTY_FACE_BY_NAME = {
+  "easy demon": "/difficulties/easy_demon.png",
+  "medium demon": "/difficulties/medium_demon.png",
+  "hard demon": "/difficulties/hard_demon.png",
+  "insane demon": "/difficulties/insane_demon.png",
+  "extreme demon": "/difficulties/extreme_demon.png"
+};
+
+export function getDifficultyFace(difficulty) {
+  const normalizedDifficulty = String(difficulty || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+  return DIFFICULTY_FACE_BY_NAME[normalizedDifficulty] || "";
+}
+
 export function difficultyClass(diff) {
   const d = String(diff || "").toLowerCase();
   if (d.includes("extreme")) return "extreme";

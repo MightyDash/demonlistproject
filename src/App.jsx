@@ -49,7 +49,8 @@ function getInitialMobileView() {
 
 function readDesktopListView() {
   try {
-    return window.localStorage.getItem(DESKTOP_LIST_VIEW_KEY) === "sheet" ? "sheet" : "banner";
+    const savedView = window.localStorage.getItem(DESKTOP_LIST_VIEW_KEY);
+    return savedView === "sheet" || savedView === "grid" ? savedView : "banner";
   } catch {
     return "banner";
   }
@@ -139,7 +140,9 @@ export default function App() {
   const [isMobileView, setIsMobileView] = useState(getInitialMobileView);
   const [isDesktopView, setIsDesktopView] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP_MEDIA_QUERY).matches);
   const [desktopListView, setDesktopListView] = useState(readDesktopListView);
-  const viewMode = isDesktopView && yearView !== "future" && yearView !== "progress" ? desktopListView : "banner";
+  const viewMode = !isDesktopView || yearView === "progress" || (yearView === "future" && desktopListView === "sheet")
+    ? "banner"
+    : desktopListView;
   const [progressView, setProgressView] = useState(false);
   const [collectionsView, setCollectionsView] = useState(false);
   const [pageRoute, setPageRoute] = useState(ROUTES.home);
@@ -815,7 +818,6 @@ export default function App() {
       setViewMode={changeDesktopListView}
       showViewSelector={isDesktopView}
       mobileLayout={isMobileView}
-      preferredViewMode={desktopListView}
       archiveTotal={archiveTotal}
       filtered={displayedDemons}
       totalCount={filtered.length}

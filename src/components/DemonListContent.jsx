@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Clock3, Info, X } from "lucide-react";
+import { Clock3, Flag, Info, Layers3, UsersRound, X } from "lucide-react";
 import { DeviceLabel } from "./DeviceLabel.jsx";
 import { DemonSheetView } from "./DemonSheetView.jsx";
-import { difficultyClass, formatDemonDuration, formatNumber, formatTier, isInProgressDemon, placementTrend } from "../demonUtils.js";
+import { difficultyClass, formatDemonDuration, formatNumber, formatTier, getDifficultyFace, isInProgressDemon, placementTrend } from "../demonUtils.js";
 import { DemonListFilters, MobileDemonListToolbar } from "./DemonListFilters.jsx";
 import { parseSharedFilters } from "../sharedUrlUtils.js";
+import "./DemonGridView.css";
 
 function displayPlacement(value) {
   return String(value || "").trim() || "Unplaced";
@@ -31,7 +32,6 @@ export function DemonListContent({
   setTierFilter = () => {},
   viewMode,
   setViewMode,
-  preferredViewMode = viewMode,
   showViewSelector = false,
   mobileLayout = false,
   filtered,
@@ -142,7 +142,7 @@ export function DemonListContent({
             {!progressTrackerView && (
               <ListFilters
                 filters={{ query, device, difficulty, segment, yearView, durationSort, levelIdSort, tierFilter }}
-                viewMode={preferredViewMode}
+                viewMode={viewMode}
                 showViewSelector={showViewSelector && !isProgressView && !mobileLayout}
                 difficulties={difficulties}
                 archiveTotal={archiveTotal}
@@ -284,6 +284,9 @@ export function DemonListContent({
                     const placementLabel = displayPlacement(isFutureView ? (demon.futurePlacement || demon.placement) : demon.placement);
                     const trendClass = placementTrendClass(demon);
                     const durationLabel = formatDemonDuration(demon);
+                    const difficultyLabel = demon.difficulty || "Unknown";
+                    const difficultyFace = mobileLayout ? getDifficultyFace(difficultyLabel) : "";
+                    const attemptsUnit = Number(demon.attempts) === 1 ? "attempt" : "attempts";
 
                     return (
                       <article
@@ -314,12 +317,12 @@ export function DemonListContent({
                               <strong>{demon.historicalPlacement}</strong>
                               <small>Current Placement: {displayPlacement(demon.placement)}</small>
                             </>
-                          ) : placementLabel}
+                          ) : mobileLayout ? placementLabel.replace(/\s*[•●]$/, "") : placementLabel}
                         </div>
 
                         <div className="banner-main">
                           <h3>{demon.name}</h3>
-                          <p>by {demon.creator || "Unknown creator"}</p>
+                          <p>{mobileLayout && <UsersRound size={13} aria-hidden="true" />}by {demon.creator || "Unknown creator"}</p>
                           {isCommunityRequested && <span className="community-requested-badge">Community Requested</span>}
                           {isProgressView && isFuturePick && <span className="future-list-badge">Future List</span>}
                         </div>
@@ -333,6 +336,17 @@ export function DemonListContent({
                               <span style={{ width: `${progressPercent}%` }} />
                             </div>
                           </div>
+                        ) : mobileLayout ? (
+                          <div className="banner-side mobile-banner-stats">
+                            <strong className={difficultyClass(demon.difficulty)}>
+                              {difficultyFace && <img src={difficultyFace} alt="" width="24" height="24" />}
+                              {difficultyLabel}
+                            </strong>
+                            <span><Flag size={14} aria-hidden="true" />{formatNumber(demon.attempts)} {Number(demon.attempts) === 1 ? "Attempt" : "Attempts"}</span>
+                            {Number.isFinite(demon.enjoyment) ? (
+                              <span>Enjoyment: {formatNumber(demon.enjoyment)}</span>
+                            ) : <DeviceLabel device={demon.device || "PC"} />}
+                          </div>
                         ) : (
                           <div className="banner-side">
                             <DeviceLabel device={demon.device} />
@@ -344,7 +358,7 @@ export function DemonListContent({
                               </span>
                             )}
                             <strong className={difficultyClass(demon.difficulty)}>{demon.difficulty || "Unknown"}</strong>
-                            <span>{formatNumber(demon.attempts)} {Number(demon.attempts) === 1 ? "attempt" : "attempts"}</span>
+                            <span>{formatNumber(demon.attempts)} {attemptsUnit}</span>
                             <span>{demon.date || demon.year || "Unknown"}</span>
                           </div>
                         )}
@@ -353,84 +367,46 @@ export function DemonListContent({
                   })}
                 </div>
               ) : (
-                <div className="demon-grid">
+                <div className="demon-card-grid">
                   {filtered.map(demon => {
-                    const isInProgress = isInProgressDemon(demon);
-                    const renderAsProgress = isInProgress && isProgressView;
-                    const progressPercent = Math.max(0, Math.min(100, Number(demon.progressPercent || 0)));
-                    const isFuturePick = futureIds.has(String(demon.id));
-                    const isCommunityRequested = requestedIds.has(String(demon.id));
-                    const placementLabel = displayPlacement(isFutureView ? (demon.futurePlacement || demon.placement) : demon.placement);
-                    const trendClass = placementTrendClass(demon);
-                    const durationLabel = formatDemonDuration(demon);
+                    const placement = displayPlacement(isFutureView ? demon.futurePlacement || demon.placement : demon.placement);
+                    const duration = formatDemonDuration(demon);
+                    const attemptsLabel = Number(demon.attempts) === 1 ? "attempt" : "attempts";
 
                     return (
-                    <article
-                      className={`grid-card ${renderAsProgress ? "in-progress-card" : ""} ${trendClass}`}
-                      key={`${demon.id}-${demon.name}`}
-                      data-demon-id={demon.id}
-                      onClick={() => setSelected(demon)}
-                      onKeyDown={event => handleOpenKey(event, demon)}
-                      role="button"
-                      tabIndex={0}
-                    >
-                      <img
-                        src={demon.thumbnail}
-                        alt={demon.name}
-                        className="grid-thumb"
-                        loading="lazy"
-                        decoding="async"
-                        onError={e => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-    
-                      <div className="grid-overlay">
-                        <div>
+                      <article
+                        className="demon-grid-item"
+                        key={`${demon.id}-${demon.name}`}
+                        data-demon-id={demon.id}
+                        onClick={() => setSelected(demon)}
+                        onKeyDown={event => handleOpenKey(event, demon)}
+                        role="button"
+                        tabIndex={0}
+                      >
+                        <div className="demon-grid-thumbnail">
+                          {demon.thumbnail && (
+                            <img src={demon.thumbnail} alt="" loading="lazy" decoding="async"
+                              onError={event => { event.currentTarget.hidden = true; }} />
+                          )}
+                          <div className="demon-grid-badges">
+                            <span className="demon-grid-rank">
+                              {demon.historicalPlacement || placement}
+                              {demon.historicalPlacement && <small>Current Placement: {placement}</small>}
+                            </span>
+                            <span>{demon.difficulty || "Unknown"}</span>
+                          </div>
+                        </div>
+                        <div className="demon-grid-description">
                           <h3>{demon.name}</h3>
                           <p>by {demon.creator || "Unknown creator"}</p>
-                          {isCommunityRequested && <span className="community-requested-badge">Community Requested</span>}
-                          {!renderAsProgress && (
-                            <span className={`grid-rank-inline ${demon.historicalPlacement ? "historical-placement" : ""}`}>
-                              {demon.historicalPlacement ? (
-                                <>
-                                  <strong>{demon.historicalPlacement}</strong>
-                                  <small>Current Placement: {displayPlacement(demon.placement)}</small>
-                                </>
-                              ) : placementLabel}
-                            </span>
-                          )}
-                        </div>
-
-                        {renderAsProgress ? (
-                          <>
-                            {isFuturePick && <span className="future-list-badge">Future List</span>}
-                            <span className={`difficulty ${difficultyClass(demon.difficulty)}`}>
-                              {demon.difficulty || "Unknown"}
-                            </span>
-                            <div className="progress-card-meter" aria-label={`Progress ${progressPercent}%`}>
-                              <span>{progressPercent}%</span>
-                              {progressPercent === 67 && <small>(shut up)</small>}
-                            </div>
-                            <div className="progress-bar"><span style={{ width: `${progressPercent}%` }} /></div>
-                          </>
-                        ) : (
-                          <div className="grid-meta">
-                            <span className="grid-chip tier-chip">Tier {formatTier(demon.tier)}</span>
-                            {durationLabel && (
-                              <span className="grid-chip duration-chip" title="Level duration">
-                                <Clock3 size={15} aria-hidden="true" />
-                                {durationLabel}
-                              </span>
-                            )}
-                            <span className={`grid-chip difficulty-chip ${difficultyClass(demon.difficulty)}`}>
-                              {demon.difficulty || "Unknown"}
-                            </span>
-                            <span className="grid-chip">{demon.date || demon.year || "Unknown"}</span>
+                          {requestedIds.has(String(demon.id)) && <span className="community-requested-badge">Community Requested</span>}
+                          <div className="demon-grid-stats">
+                            <span><Layers3 size={15} aria-hidden="true" />Tier {formatTier(demon.tier)}</span>
+                            {duration && <span title="Level duration"><Clock3 size={15} aria-hidden="true" />{duration}</span>}
+                            <span><Flag size={15} aria-hidden="true" />{formatNumber(demon.attempts)} {attemptsLabel}</span>
                           </div>
-                        )}
-                      </div>
-                    </article>
+                        </div>
+                      </article>
                     );
                   })}
                 </div>

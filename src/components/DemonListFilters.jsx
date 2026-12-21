@@ -190,12 +190,16 @@ export function DemonListFilters({
         {!onDone && <DemonFilterSearch query={filters.query} onChange={value => onFilterChange("query", value)} />}
 
         {showViewSelector && (
-          <div className="demon-filter-choices" role="group" aria-label="Demon List view">
-            <button type="button" aria-pressed={viewMode === "banner" || filters.yearView === "future"} onClick={() => onViewChange("banner")}>Banner View</button>
-            <button type="button" aria-pressed={viewMode === "sheet" && filters.yearView !== "future"} disabled={filters.yearView === "future"}
-              title={filters.yearView === "future" ? "Sheet View is available for completed demons." : undefined}
-              onClick={() => onViewChange("sheet")}>Sheet View</button>
-          </div>
+          <fieldset className="demon-appearance">
+            <legend>Appearance</legend>
+            <div className="demon-filter-choices demon-view-choices">
+              <button type="button" aria-pressed={viewMode === "banner"} onClick={() => onViewChange("banner")}>Default</button>
+              <button type="button" aria-pressed={viewMode === "grid"} onClick={() => onViewChange("grid")}>Grid</button>
+              <button type="button" aria-pressed={viewMode === "sheet"} disabled={filters.yearView === "future"}
+                title={filters.yearView === "future" ? "Sheet is available for completed demons." : undefined}
+                onClick={() => onViewChange("sheet")}>Sheet</button>
+            </div>
+          </fieldset>
         )}
 
         <label>

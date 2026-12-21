@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, CalendarDays, ChevronLeft, ChevronRight, Crown, Play } from "lucide-react";
-import { comparePlacements, isInProgressDemon, parseDemonDate, placementSortValue } from "../demonUtils.js";
+import { comparePlacements, getDifficultyFace, isInProgressDemon, parseDemonDate, placementSortValue } from "../demonUtils.js";
 import { findMonthlyHighlightStyle, getHardestMonthlyDemon, monthlyHighlightTextStyle } from "../monthlyHighlightUtils.js";
 
 const MONTHS = [
@@ -26,14 +26,6 @@ const HARDEST_MONTH_HIGHLIGHTS = {
 };
 
 const TIMELINE_START_YEAR = 2018;
-const DIFFICULTY_FACE_BY_NAME = {
-  "easy demon": "/difficulties/easy_demon.png",
-  "medium demon": "/difficulties/medium_demon.png",
-  "hard demon": "/difficulties/hard_demon.png",
-  "insane demon": "/difficulties/insane_demon.png",
-  "extreme demon": "/difficulties/extreme_demon.png"
-};
-
 const COMPARISON_DIFFICULTIES = [
   { key: "easy", label: "Easy Demon" },
   { key: "medium", label: "Medium Demon" },
@@ -78,15 +70,6 @@ function pluralizeDemons(count) {
 
 function getHardestMonthHighlight(year, monthSlug) {
   return HARDEST_MONTH_HIGHLIGHTS[`${year}-${monthSlug}`] || "";
-}
-
-function getDifficultyFace(difficulty) {
-  const normalizedDifficulty = String(difficulty || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-
-  return DIFFICULTY_FACE_BY_NAME[normalizedDifficulty] || "";
 }
 
 function getActivityAxis(peak) {

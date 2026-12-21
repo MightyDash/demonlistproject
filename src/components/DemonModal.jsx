@@ -1,13 +1,15 @@
-import React, { useMemo } from "react";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Info,
   RefreshCw,
   Search,
   X
 } from "lucide-react";
 import { formatNumber, formatTier, getDemonYouTubeSearchUrl } from "../demonUtils.js";
+import { levelContextById } from "../levelContext.js";
 import { buildProgressTimeline, formatProgressHistoryDate, progressCategoryLabel } from "../progressHistoryUtils.js";
 import { useProgressHistory } from "../useProgressHistory.js";
 import { DeviceLabel } from "./DeviceLabel.jsx";
@@ -75,17 +77,74 @@ export function DemonModal({
   const thumbnailSrc = demon.id
     ? `https://levelthumbs.prevter.me/thumbnail/${demon.id}`
     : "";
+  const levelContext = Object.hasOwn(levelContextById, demon.id) ? levelContextById[demon.id] : null;
   const youtubeSearchUrl = getDemonYouTubeSearchUrl(demon);
   const cleanPlacement = String(demon.placement || "").trim() || "Unplaced";
   const cleanDifficulty = demon.difficulty || "Unknown";
-  const titleLength = String(demon.name || "").length;
-  const titleSizeClass = titleLength > 22 ? "very-long-title" : titleLength > 10 ? "long-title" : "";
+  const contextDialogRef = useRef(null);
+  const titleRef = useRef(null);
+  const creatorRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const title = titleRef.current;
+    const creator = creatorRef.current;
+    let active = true;
+
+    function fitTitle() {
+      title.style.fontSize = "";
+      const availableWidth = title.getBoundingClientRect().width;
+      if (!availableWidth) return;
+
+      const text = document.createRange();
+      text.selectNodeContents(title);
+      title.classList.add("measure-title");
+      if (text.getBoundingClientRect().width > availableWidth) {
+        const minimumSize = parseFloat(getComputedStyle(creator).fontSize);
+        let smallest = Math.floor(minimumSize);
+        let largest = Math.ceil(parseFloat(getComputedStyle(title).fontSize));
+
+        // Find the largest whole-pixel size that fits the full title.
+        while (largest - smallest > 1) {
+          const candidate = Math.floor((smallest + largest) / 2);
+          title.style.fontSize = candidate + "px";
+          if (text.getBoundingClientRect().width <= availableWidth) smallest = candidate;
+          else largest = candidate;
+        }
+        title.style.fontSize = Math.max(minimumSize, smallest) + "px";
+      }
+      title.classList.remove("measure-title");
+    }
+
+    fitTitle();
+    window.addEventListener("resize", fitTitle);
+    document.fonts?.ready.then(() => {
+      if (active) fitTitle();
+    });
+    return () => {
+      active = false;
+      window.removeEventListener("resize", fitTitle);
+    };
+  }, [demon.name]);
   return (
     <div className="modal-backdrop demon-detail-backdrop" onMouseDown={onClose}>
       <article className="modal demon-detail-modal" onMouseDown={e => e.stopPropagation()}>
         <button className="close" onClick={onClose} type="button" aria-label="Close details">
           <X size={20} />
         </button>
+        {levelContext && (
+          <>
+            <button type="button" className="level-context-trigger" aria-haspopup="dialog"
+              onClick={() => contextDialogRef.current.showModal()}>
+              <Info size={16} aria-hidden="true" /> About this level
+            </button>
+            <dialog ref={contextDialogRef} className="level-context-dialog" aria-label="About this level"
+              onKeyDown={event => event.stopPropagation()}>
+              <h3>About this level</h3>
+              <p>{levelContext.description}</p>
+              <form method="dialog"><button className="close-button" type="submit">Close</button></form>
+            </dialog>
+          </>
+        )}
         <div className="modal-page-nav">
           <button className="modal-back-link" onClick={onClose} type="button">
             <ChevronLeft size={18} />
@@ -109,8 +168,8 @@ export function DemonModal({
         <div className="modal-hero-layout">
           <section className="modal-identity">
             <span className="modal-placement-pill">{cleanPlacement}</span>
-            <h2 className={titleSizeClass}>{demon.name}</h2>
-            <p className="creator">
+            <h2 ref={titleRef}>{demon.name}</h2>
+            <p ref={creatorRef} className="creator">
               by {demon.creator || "Unknown creator"}
             </p>
 
@@ -133,6 +192,13 @@ export function DemonModal({
                 Search up on YouTube
               </a>
             </div>
+
+            {levelContext && (
+              <section className="level-context-inline" aria-label="About this level">
+                <h3><Info size={17} aria-hidden="true" /> About this level</h3>
+                <p>{levelContext.description}</p>
+              </section>
+            )}
           </section>
 
           <div className="modal-cover">

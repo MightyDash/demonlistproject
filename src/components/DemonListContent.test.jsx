@@ -91,7 +91,8 @@ describe("DemonListContent", () => {
     expect(props.setQuery).toHaveBeenCalledWith("Acu");
     fireEvent.change(filters.getByRole("combobox", { name: "Device" }), { target: { value: "Laptop" } });
     expect(props.setDevice).toHaveBeenCalledWith("Laptop");
-    fireEvent.click(filters.getByRole("button", { name: "Sheet View" }));
+    const appearance = within(filters.getByRole("group", { name: "Appearance" }));
+    fireEvent.click(appearance.getByRole("button", { name: "Sheet" }));
     expect(props.setViewMode).toHaveBeenCalledWith("sheet");
     expect(panel).toBeVisible();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -229,4 +230,29 @@ describe("DemonListContent", () => {
     expect(side.querySelector(".device-label svg")).toBeInTheDocument();
     expect(side.firstElementChild).toHaveClass("device-label");
   });
+});
+
+it("shows the full mobile difficulty and attempts before the fallback device", () => {
+  const { container } = renderContent({ mobileLayout: true, filtered: [{ ...demons[0], placement: "#1 •" }] });
+  const card = container.querySelector(".banner-card");
+  expect(card.querySelector(".banner-placement")).toHaveTextContent(/^#1$/);
+  expect(card.querySelector(".banner-main")).toHaveTextContent("by Riot & more");
+  expect(Array.from(card.querySelector(".banner-side").children, badge => badge.textContent.trim())).toEqual([
+    "Extreme Demon", "20.226 Attempts", "Laptop"
+  ]);
+});
+
+it.each([
+  ["Easy Demon", "easy", 0, "0"],
+  ["Medium Demon", "medium", 8.5, "8,5"],
+  ["Hard Demon", "hard", 10, "10"],
+  ["Insane Demon", "insane", 7, "7"],
+  ["Extreme Demon", "extreme", 9, "9"]
+])("shows the %s head and personal enjoyment on mobile", (difficulty, icon, enjoyment, score) => {
+  const { container } = renderContent({ mobileLayout: true, filtered: [{ ...demons[0], difficulty, enjoyment }] });
+  const badges = container.querySelector(".mobile-banner-stats");
+  expect(badges.children[0]).toHaveTextContent(difficulty);
+  expect(badges.querySelector("img")).toHaveAttribute("src", `/difficulties/${icon}_demon.png`);
+  expect(badges.children[2]).toHaveTextContent(`Enjoyment: ${score}`);
+  expect(badges.querySelector(".device-label")).not.toBeInTheDocument();
 });

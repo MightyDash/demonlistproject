@@ -236,7 +236,7 @@ it("shares the completed archive, existing filters and details with a persistent
 
   const filters = getFilters();
   fireEvent.change(filters.getByRole("searchbox"), { target: { value: "Flurry" } });
-  fireEvent.click(filters.getByRole("button", { name: "Sheet View" }));
+  fireEvent.click(filters.getByRole("button", { name: "Sheet" }));
   const table = screen.getByRole("table", { name: /List completed demons/ });
   expect(within(table).getAllByRole("columnheader").map(cell => cell.textContent)).toEqual([
     "Placement", "Demon", "Creator", "ID", "Difficulty", "Attempts", "Year", "Tier", "Tier +/-"
@@ -272,7 +272,40 @@ it("shares the completed archive, existing filters and details with a persistent
   window.history.replaceState({}, "", "/");
   render(<App />);
   expect(await screen.findByRole("table", { name: /List completed demons/ })).toBeInTheDocument();
-  fireEvent.click(getFilters().getByRole("button", { name: "Banner View" }));
+  fireEvent.click(getFilters().getByRole("button", { name: "Default" }));
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
   expect(within(screen.getByRole("main")).getByRole("button", { name: /Flurry/ })).toBeInTheDocument();
+});
+
+it("remembers Grid View across desktop visits and opens mobile with banners", async () => {
+  let desktop = true;
+  window.matchMedia.mockImplementation(query => ({
+    matches: desktop ? query === "(min-width: 981px)" : query === "(max-width: 640px)",
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn()
+  }));
+
+  const firstVisit = render(<App />);
+  const list = within(screen.getByRole("main"));
+  await list.findByRole("button", { name: /Flurry/ });
+  expect(getFilters().getByRole("button", { name: "Default" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(getFilters().getByRole("button", { name: "Grid" }));
+  expect(getFilters().getByRole("button", { name: "Grid" })).toHaveAttribute("aria-pressed", "true");
+  expect(list.getByRole("button", { name: /Flurry/ })).toHaveClass("demon-grid-item");
+  fireEvent.change(getFilters().getByRole("searchbox"), { target: { value: "Flurry" } });
+  expect(list.queryByRole("button", { name: /Supersonic/ })).not.toBeInTheDocument();
+  fireEvent.keyDown(list.getByRole("button", { name: /Flurry/ }), { key: "Enter" });
+  expect(await screen.findByRole("heading", { name: "Flurry", level: 2 })).toBeVisible();
+
+  firstVisit.unmount();
+  window.history.replaceState({}, "", "/");
+  desktop = false;
+  const mobile = render(<App />);
+  expect(await within(screen.getByRole("main")).findByRole("button", { name: /Flurry/ })).toHaveClass("banner-card");
+  expect(screen.queryByRole("button", { name: "Grid" })).not.toBeInTheDocument();
+
+  mobile.unmount();
+  desktop = true;
+  render(<App />);
+  expect(await within(screen.getByRole("main")).findByRole("button", { name: /Flurry/ })).toHaveClass("demon-grid-item");
 });

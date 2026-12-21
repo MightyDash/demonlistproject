@@ -555,12 +555,13 @@
 
   .demon-list-layout .banner-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(34px, 1fr) auto auto;
     align-items: start;
-    gap: 5px 8px;
-    min-height: clamp(163px, 47vw, 212px) !important;
+    gap: 7px;
+    min-height: clamp(174px, 51vw, 255px) !important;
     padding: 11px !important;
+    border-color: rgba(var(--site-accent-bright, 189, 154, 255), .42) !important;
   }
 
   .demon-list-layout .banner-thumb {
@@ -568,46 +569,99 @@
   }
 
   .demon-list-layout .banner-shade {
-    background: linear-gradient(180deg, rgba(0, 0, 0, .74), rgba(0, 0, 0, .08) 49%, rgba(0, 0, 0, .73)) !important;
+    background: linear-gradient(180deg, #0003, transparent 30%, #0007 55%, #000e 100%) !important;
   }
 
   .demon-list-layout .banner-main {
-    grid-area: 1 / 1;
+    grid-area: 3 / 1;
     min-width: 0 !important;
-    padding: 0 !important;
+    padding: 0 0 0 10px !important;
   }
 
   .demon-list-layout .banner-main h3 {
-    font-size: clamp(1.15rem, 5vw, 1.65rem) !important;
+    font-size: clamp(1.05rem, 4.7vw, 1.5rem) !important;
+    font-style: italic;
+    text-transform: uppercase;
+    white-space: normal;
     overflow-wrap: anywhere;
   }
 
+  .demon-list-layout .banner-main h3::before {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 3px;
+    height: .95em;
+    background: rgb(var(--site-accent-bright, 189, 154, 255));
+    transform: skewX(-12deg);
+    content: "";
+  }
+
+  .demon-list-layout .banner-main p {
+    color: #eee !important;
+    font-size: .73rem !important;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .demon-list-layout .banner-main p svg {
+    margin-inline-end: 5px;
+    vertical-align: -.16em;
+  }
+
   .demon-list-layout .banner-placement {
-    grid-area: 1 / 2;
+    grid-area: 1 / 1;
     inset: auto;
     justify-self: end;
     min-width: 0 !important;
-    padding: 3px 6px !important;
-    border-radius: 6px;
-    background: rgba(0, 0, 0, .56);
-    font-size: .9rem !important;
+    padding: 4px 8px !important;
+    border: 1px solid rgba(var(--site-accent-bright, 189, 154, 255), .8);
+    border-radius: 8px;
+    background: rgba(var(--site-ink, 8, 9, 14), .84);
+    font-size: .95rem !important;
+    font-style: italic;
     letter-spacing: normal !important;
   }
 
   .demon-list-layout .banner-side {
-    grid-area: 3 / 1 / 4 / -1;
+    grid-area: 4 / 1;
+    align-items: stretch !important;
     justify-content: flex-start !important;
     flex-wrap: wrap;
-    gap: 4px !important;
+    gap: 5px !important;
     margin: 0 !important;
     padding: 0 !important;
   }
 
   .demon-list-layout .banner-side > :is(span, strong) {
-    min-height: 23px !important;
-    padding: 3px 5px !important;
-    border-radius: 5px !important;
-    font-size: .67rem !important;
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 28px !important;
+    padding: 4px 6px !important;
+    border-radius: 8px !important;
+    font-size: .71rem !important;
+  }
+
+  .demon-list-layout .mobile-banner-stats {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr) minmax(0, 1fr);
+  }
+
+  .demon-list-layout .mobile-banner-stats > :is(span, strong) {
+    min-width: 0;
+    line-height: 1.15;
+    padding-inline: 4px !important;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .mobile-banner-stats img {
+    flex: 0 0 auto;
+    object-fit: contain;
+    filter: drop-shadow(0 0 2px rgb(255 255 255 / 22%));
   }
 
   .demon-list-layout .banner-side .device-label > span {
@@ -619,8 +673,9 @@
   }
 
   .demon-list-layout .banner-side svg {
-    width: 12px;
-    height: 12px;
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
   }
 }
 
@@ -633,4 +688,18 @@
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
   }
+}
+
+.demon-filter-panel .demon-view-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.demon-view-choices button {
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+.demon-filter-fields .demon-appearance legend {
+  font-size: .85rem;
 }

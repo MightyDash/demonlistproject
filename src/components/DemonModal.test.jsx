@@ -57,7 +57,7 @@ it("shows only the new normal, practice and copy attempts in a short recorded hi
 });
 
 it("keeps the original level history for other demons without making a detail request", () => {
-  render(<DemonModal demon={{ ...demon, notes: "A previously saved note" }} />);
+  render(<DemonModal demon={{ ...demon, id: "999999999", name: "Uncatalogued demon", notes: "A previously saved note" }} />);
   expect(screen.getAllByRole("heading", { level: 3 }).map(heading => heading.textContent.trim()))
     .toEqual(["Overview", "Level history"]);
   expect(screen.queryByText("A previously saved note")).not.toBeInTheDocument();
@@ -80,4 +80,14 @@ it("lets the user retry a failed Tracker history request", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Progress history could not be loaded.");
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("70% → 100%")).toBeVisible();
+});
+
+it("shows historical context beside the thumbnail without source links", () => {
+  render(<DemonModal demon={{ ...demon, id: "814678", name: "ICE Carbon Diablo X" }} />);
+  const about = within(screen.getByRole("region", { name: "About this level" }));
+  expect(about.getByText(/Update 1.6/)).toBeVisible();
+  expect(about.queryByRole("link")).not.toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "About this level" }).parentElement).toHaveClass("modal-identity");
+  expect(screen.getByRole("heading", { name: "Level history" })).toBeVisible();
+  expect(requestJson).not.toHaveBeenCalled();
 });
