@@ -113,9 +113,35 @@
   --site-secondary-pale: 255, 186, 178;
 }
 
+:root[data-theme="new-year"] {
+  --site-ink: 9, 15, 29;
+  --site-base: 16, 24, 45;
+  --site-surface: 38, 56, 86;
+  --site-raised: 50, 72, 106;
+  --site-line: 107, 134, 166;
+  --site-muted: 174, 193, 214;
+  --site-soft-text: 214, 230, 245;
+  --site-text: 246, 249, 253;
+  --site-accent-deep: 100, 74, 35;
+  --site-accent-strong: 181, 139, 68;
+  --site-accent-bright: 231, 189, 115;
+  --site-accent-pale: 250, 225, 175;
+  --site-secondary-deep: 46, 80, 119;
+  --site-secondary-strong: 116, 173, 212;
+  --site-secondary-bright: 191, 230, 255;
+  --site-secondary-pale: 224, 244, 255;
+  --obs-line: rgba(var(--site-secondary-bright), .2);
+  --line-strong: rgba(var(--site-secondary-bright), .38);
+}
+
+:root[data-theme="new-year"] .observatory-nav button:not(.active) svg,
+:root[data-theme="new-year"] .demon-filter-search svg {
+  color: rgb(var(--site-secondary-bright));
+}
+
 :root:is(
   [data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"],
-  [data-theme="caramel"], [data-theme="driftwood-pearl"], [data-theme="rose-quartz"]
+  [data-theme="caramel"], [data-theme="driftwood-pearl"], [data-theme="rose-quartz"], [data-theme="new-year"]
 ) .timeline-month-hardest-label b {
   color: rgb(var(--site-accent-pale)) !important;
   -webkit-text-stroke-color: rgb(var(--site-ink)) !important;
@@ -124,7 +150,7 @@
 
 :root:is(
   [data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"],
-  [data-theme="caramel"], [data-theme="driftwood-pearl"], [data-theme="rose-quartz"]
+  [data-theme="caramel"], [data-theme="driftwood-pearl"], [data-theme="rose-quartz"], [data-theme="new-year"]
 ) select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e4e6d6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
 }

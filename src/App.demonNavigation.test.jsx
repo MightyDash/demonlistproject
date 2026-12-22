@@ -346,3 +346,14 @@ it("toggles Christmas snow and remembers the preference across visits", () => {
   expect(savedSwitch).toBeChecked();
   expect(reopened.container.querySelector(".christmas-snow")).toBeInTheDocument();
 });
+
+it("applies the New Year theme sent by the public API", async () => {
+  requestJson.mockResolvedValue({ demons, latestDemon: "Flurry", siteTheme: "New Year" });
+  try {
+    render(<App />);
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "new-year"));
+    expect(window.localStorage.getItem("site_theme")).toBe("New Year");
+  } finally {
+    delete document.documentElement.dataset.theme;
+  }
+});
