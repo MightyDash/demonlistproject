@@ -83,7 +83,7 @@ it("lets the user retry a failed Tracker history request", async () => {
 });
 
 it("shows historical context beside the thumbnail without source links", () => {
-  render(<DemonModal demon={{ ...demon, id: "814678", name: "ICE Carbon Diablo X" }} />);
+  render(<DemonModal demon={{ ...demon, id: "814678", name: "ICE Carbon Diablo X" }} showLevelContext />);
   const about = within(screen.getByRole("region", { name: "About this level" }));
   expect(about.getByText(/Update 1.6/)).toBeVisible();
   expect(about.queryByRole("link")).not.toBeInTheDocument();

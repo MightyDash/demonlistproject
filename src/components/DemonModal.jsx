@@ -69,7 +69,8 @@ export function DemonModal({
   onViewProgress,
   hasPrev,
   hasNext,
-  isCommunityRequested = false
+  isCommunityRequested = false,
+  showLevelContext = false
 }) {
   const songLabel = demon.song?.name
     ? [demon.song.artist, demon.song.name].filter(Boolean).join(" — ")
@@ -77,7 +78,7 @@ export function DemonModal({
   const thumbnailSrc = demon.id
     ? `https://levelthumbs.prevter.me/thumbnail/${demon.id}`
     : "";
-  const levelContext = Object.hasOwn(levelContextById, demon.id) ? levelContextById[demon.id] : null;
+  const levelContext = showLevelContext && Object.hasOwn(levelContextById, demon.id) ? levelContextById[demon.id] : null;
   const youtubeSearchUrl = getDemonYouTubeSearchUrl(demon);
   const cleanPlacement = String(demon.placement || "").trim() || "Unplaced";
   const cleanDifficulty = demon.difficulty || "Unknown";

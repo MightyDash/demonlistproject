@@ -309,3 +309,19 @@ it("remembers Grid View across desktop visits and opens mobile with banners", as
   render(<App />);
   expect(await within(screen.getByRole("main")).findByRole("button", { name: /Flurry/ })).toHaveClass("demon-grid-item");
 });
+
+it.each([["desktop", true], ["phone", false]])("shows About this level on desktop only (%s)", async (_device, desktop) => {
+  window.matchMedia.mockImplementation(query => ({
+    matches: desktop ? query === "(min-width: 981px)" : query === "(max-width: 640px)",
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn()
+  }));
+  window.history.replaceState({}, "", "/demon/4706930");
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: "Supersonic", level: 2 })).toBeVisible();
+  expect(Boolean(screen.queryByRole("region", { name: "About this level" }))).toBe(desktop);
+  if (!desktop) {
+    expect(screen.queryByRole("button", { name: "About this level" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Level history" })).toBeVisible();
+  }
+});

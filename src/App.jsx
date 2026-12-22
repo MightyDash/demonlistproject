@@ -907,6 +907,7 @@ export default function App() {
       ) : selected && (
         <DemonModal
           demon={selected}
+          showLevelContext={isDesktopView}
           backLabel={detailBackLabel}
           onClose={() => closeRouteDetail(ROUTES.home)}
           onPrev={goToPrev}
