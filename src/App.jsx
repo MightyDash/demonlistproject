@@ -7,6 +7,7 @@ import { CollectionsPage } from "./components/CollectionsPage.jsx";
 import { DemonListContent } from "./components/DemonListContent.jsx";
 import { DemonModal } from "./components/DemonModal.jsx";
 import { DemonFinderPage } from "./components/DemonFinderPage.jsx";
+import { NewYearFireworks } from "./components/NewYearFireworks.jsx";
 import { OfflineScreen } from "./components/OfflineScreen.jsx";
 import { ProgressDemonDetail } from "./components/ProgressDemonDetail.jsx";
 import { RouteNotFound } from "./components/RouteNotFound.jsx";
@@ -36,6 +37,7 @@ const MOBILE_MEDIA_QUERY = "(max-width: 640px)";
 const DESKTOP_MEDIA_QUERY = "(min-width: 981px)";
 const DESKTOP_LIST_VIEW_KEY = "moiks_demon_list_desktop_view";
 const SNOW_PREFERENCE_KEY = "moiks_demon_list_snow";
+const FIREWORKS_PREFERENCE_KEY = "moiks_demon_list_fireworks";
 const MOBILE_DEMON_BATCH_SIZE = 24;
 
 function initialConnectionIssue() {
@@ -48,9 +50,9 @@ function getInitialMobileView() {
   return typeof window !== "undefined" && window.matchMedia(MOBILE_MEDIA_QUERY).matches;
 }
 
-function readSnowPreference() {
+function readEffectPreference(key) {
   try {
-    return window.localStorage.getItem(SNOW_PREFERENCE_KEY) !== "off";
+    return window.localStorage.getItem(key) !== "off";
   } catch {
     return true;
   }
@@ -138,6 +140,7 @@ export default function App() {
   const [tierFilter, setTierFilter] = useState("");
   const [apiLatestDemon, setApiLatestDemon] = useState(() => initialDemonData?.apiLatestDemon || "");
   const [latestLoading, setLatestLoading] = useState(Boolean(SHEET_API_URL));
+  const [isNewYearTheme, setIsNewYearTheme] = useState(() => document.documentElement.dataset.theme === "new-year");
   const [siteVersion, setSiteVersion] = useState(() => initialDemonData?.siteVersion || DEFAULT_SITE_VERSION);
   const [siteChangelog, setSiteChangelog] = useState(() => initialDemonData?.siteChangelog || DEFAULT_SITE_CHANGELOG);
   const [futureListIds, setFutureListIds] = useState(() => initialDemonData?.futureListIds || []);
@@ -149,7 +152,8 @@ export default function App() {
   const [isMobileView, setIsMobileView] = useState(getInitialMobileView);
   const [isDesktopView, setIsDesktopView] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP_MEDIA_QUERY).matches);
   const [desktopListView, setDesktopListView] = useState(readDesktopListView);
-  const [snowEnabled, setSnowEnabled] = useState(readSnowPreference);
+  const [snowEnabled, setSnowEnabled] = useState(() => readEffectPreference(SNOW_PREFERENCE_KEY));
+  const [fireworksEnabled, setFireworksEnabled] = useState(() => readEffectPreference(FIREWORKS_PREFERENCE_KEY));
   const viewMode = !isDesktopView || yearView === "progress" || (yearView === "future" && desktopListView === "sheet")
     ? "banner"
     : desktopListView;
@@ -348,20 +352,23 @@ export default function App() {
   }, [query, device, difficulty, segment, yearView, tierFilter, viewMode, isMobileView]);
 
   useEffect(() => {
-    function syncSnowPreference(event) {
+    function syncEffectPreferences(event) {
       if (event.key === SNOW_PREFERENCE_KEY || event.key === null) {
-        setSnowEnabled(readSnowPreference());
+        setSnowEnabled(readEffectPreference(SNOW_PREFERENCE_KEY));
+      }
+      if (event.key === FIREWORKS_PREFERENCE_KEY || event.key === null) {
+        setFireworksEnabled(readEffectPreference(FIREWORKS_PREFERENCE_KEY));
       }
     }
 
-    window.addEventListener("storage", syncSnowPreference);
-    return () => window.removeEventListener("storage", syncSnowPreference);
+    window.addEventListener("storage", syncEffectPreferences);
+    return () => window.removeEventListener("storage", syncEffectPreferences);
   }, []);
 
-  function changeSnowPreference(enabled) {
-    setSnowEnabled(enabled);
+  function changeEffectPreference(key, setEnabled, enabled) {
+    setEnabled(enabled);
     try {
-      window.localStorage.setItem(SNOW_PREFERENCE_KEY, enabled ? "on" : "off");
+      window.localStorage.setItem(key, enabled ? "on" : "off");
     } catch {
       // The preference still applies for this visit.
     }
@@ -429,6 +436,7 @@ export default function App() {
       demonListRevisionRef.current = typeof json.listRevision === "string" ? json.listRevision : null;
       setApiLatestDemon(nextData.apiLatestDemon);
       applySiteTheme(nextData.siteTheme);
+      setIsNewYearTheme(nextData.siteTheme === "New Year");
       setSiteVersion(nextData.siteVersion);
       setSiteChangelog(nextData.siteChangelog);
       setFutureListIds(nextData.futureListIds);
@@ -867,10 +875,14 @@ export default function App() {
   return (
     <div className={`app ${timelineView ? "timeline-app" : ""} ${collectionsView ? "collections-app" : ""} ${statisticsView ? "statistics-app" : ""} ${finderView ? "finder-app" : ""}`}>
       {snowEnabled && <ChristmasSnow />}
+      {isNewYearTheme && fireworksEnabled && <NewYearFireworks />}
       <AppHeader
           source={source}
           snowEnabled={snowEnabled}
-          onSnowChange={changeSnowPreference}
+          onSnowChange={enabled => changeEffectPreference(SNOW_PREFERENCE_KEY, setSnowEnabled, enabled)}
+          showFireworksControl={isNewYearTheme}
+          fireworksEnabled={fireworksEnabled}
+          onFireworksChange={enabled => changeEffectPreference(FIREWORKS_PREFERENCE_KEY, setFireworksEnabled, enabled)}
           progressView={progressView}
           collectionsView={collectionsView}
           statisticsView={statisticsView}

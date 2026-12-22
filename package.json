@@ -10,6 +10,7 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
+    "fireworks-js": "2.10.8",
     "lucide-react": "1.17.0",
     "react": "19.2.6",
     "react-dom": "19.2.6"

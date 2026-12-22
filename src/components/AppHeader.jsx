@@ -23,6 +23,9 @@ export function AppHeader({
   source,
   snowEnabled,
   onSnowChange,
+  showFireworksControl,
+  fireworksEnabled,
+  onFireworksChange,
   progressView,
   collectionsView,
   statisticsView,
@@ -162,11 +165,19 @@ export function AppHeader({
 
         </nav>
 
-        <label className="observatory-snow-control">
+        <label className="observatory-effect-control observatory-snow-control">
           <span>Snow</span>
           <input type="checkbox" role="switch" checked={snowEnabled}
             onChange={event => onSnowChange(event.target.checked)} />
         </label>
+
+        {showFireworksControl && (
+          <label className="observatory-effect-control">
+            <span>Fireworks</span>
+            <input type="checkbox" role="switch" checked={fireworksEnabled}
+              onChange={event => onFireworksChange(event.target.checked)} />
+          </label>
+        )}
 
         <div className="observatory-sidebar-footer">
           <div

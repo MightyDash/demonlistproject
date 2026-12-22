@@ -5,6 +5,12 @@ import App from "./App.jsx";
 import { requestJson } from "./api.js";
 
 vi.mock("./api.js", () => ({ requestJson: vi.fn() }));
+vi.mock("fireworks-js", () => ({
+  Fireworks: vi.fn(class {
+    start = vi.fn();
+    stop = vi.fn();
+  })
+}));
 
 const demons = [
   { id: "4706930", name: "Supersonic", placement: "#8", status: "COMPLETED", wasTracked: true, date: "22/06/2025" },
@@ -347,12 +353,24 @@ it("toggles Christmas snow and remembers the preference across visits", () => {
   expect(reopened.container.querySelector(".christmas-snow")).toBeInTheDocument();
 });
 
-it("applies the New Year theme sent by the public API", async () => {
+it("applies New Year and remembers the fireworks preference", async () => {
   requestJson.mockResolvedValue({ demons, latestDemon: "Flurry", siteTheme: "New Year" });
   try {
-    render(<App />);
-    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "new-year"));
+    const view = render(<App />);
+    const fireworks = await screen.findByRole("switch", { name: "Fireworks" });
+    expect(document.documentElement).toHaveAttribute("data-theme", "new-year");
     expect(window.localStorage.getItem("site_theme")).toBe("New Year");
+    expect(fireworks).toBeChecked();
+    expect(view.container.querySelector(".new-year-fireworks")).toBeInTheDocument();
+
+    fireEvent.click(fireworks);
+    expect(view.container.querySelector(".new-year-fireworks")).not.toBeInTheDocument();
+    view.unmount();
+
+    const reopened = render(<App />);
+    expect(await screen.findByRole("switch", { name: "Fireworks" })).not.toBeChecked();
+    expect(reopened.container.querySelector(".new-year-fireworks")).not.toBeInTheDocument();
+    reopened.unmount();
   } finally {
     delete document.documentElement.dataset.theme;
   }
