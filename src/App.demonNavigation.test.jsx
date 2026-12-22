@@ -353,23 +353,26 @@ it("toggles Christmas snow and remembers the preference across visits", () => {
   expect(reopened.container.querySelector(".christmas-snow")).toBeInTheDocument();
 });
 
-it("applies New Year and remembers the fireworks preference", async () => {
-  requestJson.mockResolvedValue({ demons, latestDemon: "Flurry", siteTheme: "New Year" });
+it.each([
+  ["New Year", "new-year", "Fireworks", ".new-year-fireworks"],
+  ["Gothic", "gothic", "Mist", ".gothic-mist"]
+])("applies %s and remembers its effect preference", async (theme, slug, label, selector) => {
+  requestJson.mockResolvedValue({ demons, latestDemon: "Flurry", siteTheme: theme });
   try {
     const view = render(<App />);
-    const fireworks = await screen.findByRole("switch", { name: "Fireworks" });
-    expect(document.documentElement).toHaveAttribute("data-theme", "new-year");
-    expect(window.localStorage.getItem("site_theme")).toBe("New Year");
-    expect(fireworks).toBeChecked();
-    expect(view.container.querySelector(".new-year-fireworks")).toBeInTheDocument();
+    const effect = await screen.findByRole("switch", { name: label });
+    expect(document.documentElement).toHaveAttribute("data-theme", slug);
+    expect(window.localStorage.getItem("site_theme")).toBe(theme);
+    expect(effect).toBeChecked();
+    expect(view.container.querySelector(selector)).toBeInTheDocument();
 
-    fireEvent.click(fireworks);
-    expect(view.container.querySelector(".new-year-fireworks")).not.toBeInTheDocument();
+    fireEvent.click(effect);
+    expect(view.container.querySelector(selector)).not.toBeInTheDocument();
     view.unmount();
 
     const reopened = render(<App />);
-    expect(await screen.findByRole("switch", { name: "Fireworks" })).not.toBeChecked();
-    expect(reopened.container.querySelector(".new-year-fireworks")).not.toBeInTheDocument();
+    expect(await screen.findByRole("switch", { name: label })).not.toBeChecked();
+    expect(reopened.container.querySelector(selector)).not.toBeInTheDocument();
     reopened.unmount();
   } finally {
     delete document.documentElement.dataset.theme;

@@ -23,9 +23,7 @@ export function AppHeader({
   source,
   snowEnabled,
   onSnowChange,
-  showFireworksControl,
-  fireworksEnabled,
-  onFireworksChange,
+  themeEffect,
   progressView,
   collectionsView,
   statisticsView,
@@ -171,11 +169,11 @@ export function AppHeader({
             onChange={event => onSnowChange(event.target.checked)} />
         </label>
 
-        {showFireworksControl && (
+        {themeEffect && (
           <label className="observatory-effect-control">
-            <span>Fireworks</span>
-            <input type="checkbox" role="switch" checked={fireworksEnabled}
-              onChange={event => onFireworksChange(event.target.checked)} />
+            <span>{themeEffect.label}</span>
+            <input type="checkbox" role="switch" checked={themeEffect.enabled}
+              onChange={event => themeEffect.onChange(event.target.checked)} />
           </label>
         )}
 

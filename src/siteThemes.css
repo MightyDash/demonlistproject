@@ -182,6 +182,62 @@
   color: rgb(var(--site-text));
 }
 
+:root[data-theme="gothic"] .gothic-mist {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gothic-mist::before,
+.gothic-mist::after {
+  position: absolute;
+  inset-inline: -20%;
+  inset-block-end: 0;
+  height: 34%;
+  content: "";
+  background:
+    radial-gradient(ellipse at 30% 67%, rgba(var(--site-secondary-strong), .32), transparent 44%),
+    radial-gradient(ellipse at 73% 80%, rgba(var(--site-accent-strong), .18), transparent 45%);
+}
+
+.gothic-mist::after {
+  inset-block-end: 11%;
+  height: 22%;
+  opacity: .65;
+  background: radial-gradient(ellipse at 65% 58%, rgba(var(--site-secondary-strong), .26), transparent 55%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gothic-mist::before {
+    animation: gothic-mist-drift 43s ease-in-out infinite alternate;
+  }
+
+  .gothic-mist::after {
+    animation: gothic-mist-drift 57s -22s ease-in-out infinite alternate-reverse;
+  }
+}
+
+@media (max-width: 760px) {
+  .gothic-mist {
+    opacity: .55;
+  }
+
+  .gothic-mist::before {
+    height: 24%;
+  }
+
+  .gothic-mist::after {
+    height: 15%;
+  }
+}
+
+@keyframes gothic-mist-drift {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
 :root:is(
   [data-theme="doomsday"], [data-theme="christmas"], [data-theme="solar-eclipse"],
   [data-theme="caramel"], [data-theme="driftwood-pearl"], [data-theme="rose-quartz"], [data-theme="new-year"],

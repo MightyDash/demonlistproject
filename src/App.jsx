@@ -38,6 +38,7 @@ const DESKTOP_MEDIA_QUERY = "(min-width: 981px)";
 const DESKTOP_LIST_VIEW_KEY = "moiks_demon_list_desktop_view";
 const SNOW_PREFERENCE_KEY = "moiks_demon_list_snow";
 const FIREWORKS_PREFERENCE_KEY = "moiks_demon_list_fireworks";
+const MIST_PREFERENCE_KEY = "moiks_demon_list_mist";
 const MOBILE_DEMON_BATCH_SIZE = 24;
 
 function initialConnectionIssue() {
@@ -140,7 +141,7 @@ export default function App() {
   const [tierFilter, setTierFilter] = useState("");
   const [apiLatestDemon, setApiLatestDemon] = useState(() => initialDemonData?.apiLatestDemon || "");
   const [latestLoading, setLatestLoading] = useState(Boolean(SHEET_API_URL));
-  const [isNewYearTheme, setIsNewYearTheme] = useState(() => document.documentElement.dataset.theme === "new-year");
+  const [themeSlug, setThemeSlug] = useState(() => document.documentElement.dataset.theme);
   const [siteVersion, setSiteVersion] = useState(() => initialDemonData?.siteVersion || DEFAULT_SITE_VERSION);
   const [siteChangelog, setSiteChangelog] = useState(() => initialDemonData?.siteChangelog || DEFAULT_SITE_CHANGELOG);
   const [futureListIds, setFutureListIds] = useState(() => initialDemonData?.futureListIds || []);
@@ -154,6 +155,7 @@ export default function App() {
   const [desktopListView, setDesktopListView] = useState(readDesktopListView);
   const [snowEnabled, setSnowEnabled] = useState(() => readEffectPreference(SNOW_PREFERENCE_KEY));
   const [fireworksEnabled, setFireworksEnabled] = useState(() => readEffectPreference(FIREWORKS_PREFERENCE_KEY));
+  const [mistEnabled, setMistEnabled] = useState(() => readEffectPreference(MIST_PREFERENCE_KEY));
   const viewMode = !isDesktopView || yearView === "progress" || (yearView === "future" && desktopListView === "sheet")
     ? "banner"
     : desktopListView;
@@ -359,6 +361,9 @@ export default function App() {
       if (event.key === FIREWORKS_PREFERENCE_KEY || event.key === null) {
         setFireworksEnabled(readEffectPreference(FIREWORKS_PREFERENCE_KEY));
       }
+      if (event.key === MIST_PREFERENCE_KEY || event.key === null) {
+        setMistEnabled(readEffectPreference(MIST_PREFERENCE_KEY));
+      }
     }
 
     window.addEventListener("storage", syncEffectPreferences);
@@ -436,7 +441,7 @@ export default function App() {
       demonListRevisionRef.current = typeof json.listRevision === "string" ? json.listRevision : null;
       setApiLatestDemon(nextData.apiLatestDemon);
       applySiteTheme(nextData.siteTheme);
-      setIsNewYearTheme(nextData.siteTheme === "New Year");
+      setThemeSlug(document.documentElement.dataset.theme);
       setSiteVersion(nextData.siteVersion);
       setSiteChangelog(nextData.siteChangelog);
       setFutureListIds(nextData.futureListIds);
@@ -872,17 +877,34 @@ export default function App() {
     />
   );
 
+  const isNewYearTheme = themeSlug === "new-year";
+  const isGothicTheme = themeSlug === "gothic";
+  let themeEffect;
+  if (isNewYearTheme) {
+    themeEffect = {
+      label: "Fireworks",
+      enabled: fireworksEnabled,
+      onChange: enabled => changeEffectPreference(FIREWORKS_PREFERENCE_KEY, setFireworksEnabled, enabled)
+    };
+  }
+  if (isGothicTheme) {
+    themeEffect = {
+      label: "Mist",
+      enabled: mistEnabled,
+      onChange: enabled => changeEffectPreference(MIST_PREFERENCE_KEY, setMistEnabled, enabled)
+    };
+  }
+
   return (
     <div className={`app ${timelineView ? "timeline-app" : ""} ${collectionsView ? "collections-app" : ""} ${statisticsView ? "statistics-app" : ""} ${finderView ? "finder-app" : ""}`}>
       {snowEnabled && <ChristmasSnow />}
       {isNewYearTheme && fireworksEnabled && <NewYearFireworks />}
+      {isGothicTheme && mistEnabled && <div className="gothic-mist" aria-hidden="true" />}
       <AppHeader
           source={source}
           snowEnabled={snowEnabled}
           onSnowChange={enabled => changeEffectPreference(SNOW_PREFERENCE_KEY, setSnowEnabled, enabled)}
-          showFireworksControl={isNewYearTheme}
-          fireworksEnabled={fireworksEnabled}
-          onFireworksChange={enabled => changeEffectPreference(FIREWORKS_PREFERENCE_KEY, setFireworksEnabled, enabled)}
+          themeEffect={themeEffect}
           progressView={progressView}
           collectionsView={collectionsView}
           statisticsView={statisticsView}
