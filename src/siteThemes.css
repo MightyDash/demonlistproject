@@ -195,18 +195,18 @@
   position: absolute;
   inset-inline: -20%;
   inset-block-end: 0;
-  height: 34%;
+  height: 42%;
   content: "";
   background:
-    radial-gradient(ellipse at 30% 67%, rgba(var(--site-secondary-strong), .32), transparent 44%),
-    radial-gradient(ellipse at 73% 80%, rgba(var(--site-accent-strong), .18), transparent 45%);
+    radial-gradient(ellipse at 30% 67%, rgba(var(--site-secondary-strong), .52), transparent 54%),
+    radial-gradient(ellipse at 73% 80%, rgba(var(--site-accent-strong), .32), transparent 55%);
 }
 
 .gothic-mist::after {
-  inset-block-end: 11%;
-  height: 22%;
+  inset-block-end: 19%;
+  height: 30%;
   opacity: .65;
-  background: radial-gradient(ellipse at 65% 58%, rgba(var(--site-secondary-strong), .26), transparent 55%);
+  background: radial-gradient(ellipse at 65% 58%, rgba(var(--site-secondary-strong), .44), transparent 62%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -229,6 +229,7 @@
   }
 
   .gothic-mist::after {
+    inset-block-end: 11%;
     height: 15%;
   }
 }
