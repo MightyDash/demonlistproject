@@ -35,6 +35,7 @@ const DEMON_LIST_POLL_TIMEOUT_MS = 30_000;
 const MOBILE_MEDIA_QUERY = "(max-width: 640px)";
 const DESKTOP_MEDIA_QUERY = "(min-width: 981px)";
 const DESKTOP_LIST_VIEW_KEY = "moiks_demon_list_desktop_view";
+const SNOW_PREFERENCE_KEY = "moiks_demon_list_snow";
 const MOBILE_DEMON_BATCH_SIZE = 24;
 
 function initialConnectionIssue() {
@@ -45,6 +46,14 @@ function initialConnectionIssue() {
 
 function getInitialMobileView() {
   return typeof window !== "undefined" && window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+}
+
+function readSnowPreference() {
+  try {
+    return window.localStorage.getItem(SNOW_PREFERENCE_KEY) !== "off";
+  } catch {
+    return true;
+  }
 }
 
 function readDesktopListView() {
@@ -140,6 +149,7 @@ export default function App() {
   const [isMobileView, setIsMobileView] = useState(getInitialMobileView);
   const [isDesktopView, setIsDesktopView] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP_MEDIA_QUERY).matches);
   const [desktopListView, setDesktopListView] = useState(readDesktopListView);
+  const [snowEnabled, setSnowEnabled] = useState(readSnowPreference);
   const viewMode = !isDesktopView || yearView === "progress" || (yearView === "future" && desktopListView === "sheet")
     ? "banner"
     : desktopListView;
@@ -336,6 +346,26 @@ export default function App() {
   useEffect(() => {
     setVisibleDemonCount(MOBILE_DEMON_BATCH_SIZE);
   }, [query, device, difficulty, segment, yearView, tierFilter, viewMode, isMobileView]);
+
+  useEffect(() => {
+    function syncSnowPreference(event) {
+      if (event.key === SNOW_PREFERENCE_KEY || event.key === null) {
+        setSnowEnabled(readSnowPreference());
+      }
+    }
+
+    window.addEventListener("storage", syncSnowPreference);
+    return () => window.removeEventListener("storage", syncSnowPreference);
+  }, []);
+
+  function changeSnowPreference(enabled) {
+    setSnowEnabled(enabled);
+    try {
+      window.localStorage.setItem(SNOW_PREFERENCE_KEY, enabled ? "on" : "off");
+    } catch {
+      // The preference still applies for this visit.
+    }
+  }
 
   function changeDesktopListView(mode) {
     setDesktopListView(mode);
@@ -836,9 +866,11 @@ export default function App() {
 
   return (
     <div className={`app ${timelineView ? "timeline-app" : ""} ${collectionsView ? "collections-app" : ""} ${statisticsView ? "statistics-app" : ""} ${finderView ? "finder-app" : ""}`}>
-      <ChristmasSnow />
+      {snowEnabled && <ChristmasSnow />}
       <AppHeader
           source={source}
+          snowEnabled={snowEnabled}
+          onSnowChange={changeSnowPreference}
           progressView={progressView}
           collectionsView={collectionsView}
           statisticsView={statisticsView}

@@ -325,3 +325,24 @@ it.each([["desktop", true], ["phone", false]])("shows About this level on deskto
     expect(screen.getByRole("heading", { name: "Level history" })).toBeVisible();
   }
 });
+
+it("toggles Christmas snow and remembers the preference across visits", () => {
+  const view = render(<App />);
+  const snow = screen.getByRole("switch", { name: "Snow" });
+  expect(snow).toBeChecked();
+  expect(view.container.querySelector(".christmas-snow")).toBeInTheDocument();
+
+  fireEvent.click(snow);
+  expect(snow).not.toBeChecked();
+  expect(view.container.querySelector(".christmas-snow")).not.toBeInTheDocument();
+  view.unmount();
+
+  const reopened = render(<App />);
+  const savedSwitch = screen.getByRole("switch", { name: "Snow" });
+  expect(savedSwitch).not.toBeChecked();
+  expect(reopened.container.querySelector(".christmas-snow")).not.toBeInTheDocument();
+
+  fireEvent.click(savedSwitch);
+  expect(savedSwitch).toBeChecked();
+  expect(reopened.container.querySelector(".christmas-snow")).toBeInTheDocument();
+});

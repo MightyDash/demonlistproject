@@ -21,6 +21,8 @@ const DEFAULT_VERSION_CHANGES = [
 
 export function AppHeader({
   source,
+  snowEnabled,
+  onSnowChange,
   progressView,
   collectionsView,
   statisticsView,
@@ -159,6 +161,12 @@ export function AppHeader({
           </button>
 
         </nav>
+
+        <label className="observatory-snow-control">
+          <span>Snow</span>
+          <input type="checkbox" role="switch" checked={snowEnabled}
+            onChange={event => onSnowChange(event.target.checked)} />
+        </label>
 
         <div className="observatory-sidebar-footer">
           <div

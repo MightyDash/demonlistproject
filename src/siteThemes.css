@@ -129,8 +129,59 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e4e6d6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
 }
 
+.observatory-snow-control,
 .christmas-snow {
   display: none;
+}
+
+:root[data-theme="christmas"] .observatory-snow-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  margin-bottom: 6px;
+  color: var(--obs-text);
+  font-size: .73rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.observatory-snow-control input {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  width: 30px;
+  height: 17px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid rgb(var(--site-muted));
+  border-radius: 999px;
+  background: rgb(var(--site-surface));
+  cursor: pointer;
+}
+
+.observatory-snow-control input::before {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgb(var(--site-text));
+  content: "";
+}
+
+.observatory-snow-control input:checked {
+  justify-content: flex-end;
+  border-color: rgb(var(--site-accent-bright));
+  background: rgb(var(--site-accent-bright));
+}
+
+.observatory-snow-control input:checked::before {
+  background: rgb(var(--site-ink));
+}
+
+.observatory-snow-control input:focus-visible {
+  outline: 2px solid rgb(var(--site-accent-pale));
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
