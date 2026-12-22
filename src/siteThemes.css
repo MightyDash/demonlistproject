@@ -140,19 +140,19 @@
 }
 
 :root[data-theme="gothic"] {
-  --site-ink: 16, 13, 22;
-  --site-base: 16, 13, 22;
-  --site-surface: 32, 39, 53;
-  --site-raised: 53, 42, 64;
-  --site-line: 112, 90, 122;
+  --site-ink: 11, 9, 16;
+  --site-base: 11, 9, 16;
+  --site-surface: 20, 25, 37;
+  --site-raised: 33, 25, 41;
+  --site-line: 92, 75, 103;
   --site-muted: 179, 167, 190;
   --site-soft-text: 215, 203, 222;
   --site-text: 244, 237, 247;
-  --site-accent-deep: 83, 32, 56;
+  --site-accent-deep: 56, 20, 37;
   --site-accent-strong: 158, 83, 117;
   --site-accent-bright: 203, 141, 171;
   --site-accent-pale: 230, 186, 208;
-  --site-secondary-deep: 53, 42, 64;
+  --site-secondary-deep: 33, 25, 41;
   --site-secondary-strong: 123, 108, 146;
   --site-secondary-bright: 173, 156, 196;
   --site-secondary-pale: 221, 207, 238;
@@ -164,6 +164,13 @@
 
 :root[data-theme="gothic"] .observatory-sidebar {
   background: rgb(var(--site-raised));
+}
+
+:root[data-theme="gothic"] .observatory-brand-mark {
+  border-color: rgb(var(--site-line));
+  background: linear-gradient(145deg, rgb(var(--site-accent-deep)), rgb(var(--site-ink)));
+  color: rgb(var(--site-text));
+  box-shadow: none;
 }
 
 :root[data-theme="gothic"] :is(.demon-filter-panel, .demon-mobile-filter-sheet, .demon-filter-search input) {
