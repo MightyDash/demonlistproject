@@ -5,7 +5,6 @@ import {
   CalendarDays,
   Dices,
   Home,
-  Layers,
   ListChecks,
   Menu,
   Radio,
@@ -25,13 +24,11 @@ export function AppHeader({
   onSnowChange,
   themeEffect,
   progressView,
-  collectionsView,
   statisticsView,
   finderView,
   timelineView,
   onOpenList,
   onOpenProgress,
-  onOpenCollections,
   onOpenStatistics,
   onOpenFinder,
   onOpenTimeline,
@@ -65,7 +62,6 @@ export function AppHeader({
 
   const listActive =
     !progressView &&
-    !collectionsView &&
     !statisticsView &&
     !finderView &&
     !timelineView;
@@ -150,15 +146,6 @@ export function AppHeader({
           >
             <Dices size={21} />
             <span>Demon Finder</span>
-          </button>
-
-          <button
-            className={collectionsView ? "active" : ""}
-            onClick={() => navigate(onOpenCollections)}
-            type="button"
-          >
-            <Layers size={21} />
-            <span>Collections</span>
           </button>
 
         </nav>

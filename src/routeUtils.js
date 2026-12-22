@@ -4,7 +4,6 @@ export const ROUTES = {
   statistics: "/statistics",
   finder: "/demon-finder",
   progress: "/progress",
-  collections: "/collections",
   timeline: "/timeline",
   notFound: "/not-found"
 };
@@ -36,7 +35,6 @@ export function normalizeRoute(pathname) {
   const path = pathname.replace(/\/+$/, "") || ROUTES.home;
   if (/^\/demon\/[^/]+(?:\/progress)?$/i.test(path)) return path;
   if (/^\/progress\/[^/]+$/i.test(path)) return path;
-  if (/^\/collections\/[^/]+$/i.test(path)) return path.toLowerCase();
   if (/^\/timeline\/compare$/i.test(path)) return `${ROUTES.timeline}/compare`;
   if (/^\/timeline\/\d{4}$/i.test(path)) return path.toLowerCase();
   if (/^\/timeline\/\d{4}\/overview$/i.test(path)) return path.toLowerCase();
@@ -55,9 +53,6 @@ export function parseDetailRoute(pathname) {
   const progressMatch = path.match(/^\/progress\/([^/]+)$/i);
   if (progressMatch) return { type: "progress", id: safeDecode(progressMatch[1]) };
 
-  const collectionMatch = path.match(/^\/collections\/([^/]+)$/i);
-  if (collectionMatch) return { type: "collection", slug: safeDecode(collectionMatch[1]).toLowerCase() };
-
   return null;
 }
 
@@ -68,23 +63,12 @@ export function resolvePageRoute(route, search, detail, returnTo) {
     const queryStart = returnTo.indexOf("?");
     const origin = normalizeRoute(queryStart < 0 ? returnTo : returnTo.slice(0, queryStart));
     const originDetail = parseDetailRoute(origin);
-    if (origin !== ROUTES.notFound && (!originDetail || originDetail.type === "collection")) {
+    if (origin !== ROUTES.notFound && !originDetail) {
       return { route: origin, search: queryStart < 0 ? "" : returnTo.slice(queryStart) };
     }
   }
 
   return { route: detail.type === "progress" ? ROUTES.progress : ROUTES.home, search };
-}
-
-export function packSlug(pack) {
-  const name = String(pack?.name || pack?.id || "pack")
-    .trim()
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return name || "pack";
 }
 
 export function parseTimelineRoute(pathname) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeRoute, packSlug, parseDetailRoute, parseTimelineRoute, ROUTES } from "./routeUtils.js";
+import { normalizeRoute, parseDetailRoute, parseTimelineRoute, ROUTES } from "./routeUtils.js";
 
 describe("routeUtils", () => {
   it.each([
@@ -8,7 +8,7 @@ describe("routeUtils", () => {
     ["/statistics", ROUTES.statistics],
     ["/demon-finder", ROUTES.finder],
     ["/progress", ROUTES.progress],
-    ["/collections", ROUTES.collections],
+    ["/collections", ROUTES.notFound],
     ["/demon-requests/", ROUTES.notFound],
     ["/recent-changes", ROUTES.notFound],
     ["/timeline", ROUTES.timeline],
@@ -17,7 +17,7 @@ describe("routeUtils", () => {
     ["/unknown", ROUTES.notFound],
     ["/demon/34057654", "/demon/34057654"],
     ["/progress/34057654", "/progress/34057654"],
-    ["/collections/Nine-Circles-Pack", "/collections/nine-circles-pack"],
+    ["/collections/Nine-Circles-Pack", ROUTES.notFound],
     ["/timeline/2024", "/timeline/2024"],
     ["/timeline/2018/january", "/timeline/2018/january"],
     ["/timeline/2018/January", "/timeline/2018/january"],
@@ -35,14 +35,10 @@ describe("routeUtils", () => {
   it.each([
     ["/demon/34057654", { type: "demon", id: "34057654" }],
     ["/progress/34057654", { type: "progress", id: "34057654" }],
-    ["/collections/nine-circles-pack", { type: "collection", slug: "nine-circles-pack" }],
+    ["/collections/nine-circles-pack", null],
     ["/timeline/2024", null]
   ])("parses detail route %s", (input, expected) => {
     expect(parseDetailRoute(input)).toEqual(expected);
-  });
-
-  it("creates stable readable pack slugs", () => {
-    expect(packSlug({ name: "The Big 3!" })).toBe("the-big-3");
   });
 
   it.each([

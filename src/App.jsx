@@ -3,7 +3,6 @@ import { ADMIN_API_URL, SHEET_API_URL } from "./config.js";
 import { mockDemons } from "./mockData.js";
 import { AppHeader } from "./components/AppHeader.jsx";
 import { ChristmasSnow } from "./components/ChristmasSnow.jsx";
-import { CollectionsPage } from "./components/CollectionsPage.jsx";
 import { DemonListContent } from "./components/DemonListContent.jsx";
 import { DemonModal } from "./components/DemonModal.jsx";
 import { DemonFinderPage } from "./components/DemonFinderPage.jsx";
@@ -17,7 +16,7 @@ import { StatisticsPage } from "./components/StatisticsPage.jsx";
 import { TimelinePage } from "./components/TimelineModal.jsx";
 import { buildHistoricalRanking, comparePlacements, demonDurationSortValue, isInProgressDemon, normalizeDemon, segmentForPlacement } from "./demonUtils.js";
 import { requestJson } from "./api.js";
-import { normalizeRoute, packSlug, parseDetailRoute, parseTimelineRoute, resolvePageRoute, ROUTES } from "./routeUtils.js";
+import { normalizeRoute, parseDetailRoute, parseTimelineRoute, resolvePageRoute, ROUTES } from "./routeUtils.js";
 import { matchesAttemptsFilter, pickRandomResult } from "./searchUtils.js";
 import { buildSharedFilterSearch, parseSharedFilters } from "./sharedUrlUtils.js";
 import { buildDemonStatistics } from "./statisticsUtils.js";
@@ -90,8 +89,7 @@ function normalizeDemonPayload(payload) {
     manualPlacementIds: Array.isArray(payload?.manualPlacementIds) ? payload.manualPlacementIds.map(String) : [],
     timelineEntries: Array.isArray(payload?.timelineEntries) ? payload.timelineEntries : [],
     monthlyRecaps: Array.isArray(payload?.monthlyRecaps) ? payload.monthlyRecaps : [],
-    monthlyHighlightStyles: Array.isArray(payload?.monthlyHighlightStyles) ? payload.monthlyHighlightStyles : [],
-    packs: Array.isArray(payload?.packs) ? payload.packs : []
+    monthlyHighlightStyles: Array.isArray(payload?.monthlyHighlightStyles) ? payload.monthlyHighlightStyles : []
   };
 }
 
@@ -149,7 +147,6 @@ export default function App() {
   const [timelineEntries, setTimelineEntries] = useState(() => initialDemonData?.timelineEntries || []);
   const [monthlyRecaps, setMonthlyRecaps] = useState(() => initialDemonData?.monthlyRecaps || []);
   const [monthlyHighlightStyles, setMonthlyHighlightStyles] = useState(() => initialDemonData?.monthlyHighlightStyles || []);
-  const [packs, setPacks] = useState(() => initialDemonData?.packs || []);
   const [isMobileView, setIsMobileView] = useState(getInitialMobileView);
   const [isDesktopView, setIsDesktopView] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP_MEDIA_QUERY).matches);
   const [desktopListView, setDesktopListView] = useState(readDesktopListView);
@@ -160,7 +157,6 @@ export default function App() {
     ? "banner"
     : desktopListView;
   const [progressView, setProgressView] = useState(false);
-  const [collectionsView, setCollectionsView] = useState(false);
   const [pageRoute, setPageRoute] = useState(ROUTES.home);
   const [progressCategory, setProgressCategory] = useState("all");
   const [statisticsView, setStatisticsView] = useState(false);
@@ -190,14 +186,11 @@ export default function App() {
     }
     const detail = parseDetailRoute(route);
     const page = resolvePageRoute(route, search, detail, window.history.state?.returnTo);
-    const pageDetail = parseDetailRoute(page.route);
     const isProgressRoute = page.route === ROUTES.progress;
-    const isCollectionsRoute = page.route === ROUTES.collections || pageDetail?.type === "collection";
     const isListRoute = page.route === ROUTES.home || page.route === ROUTES.list;
     const isTimelineRoute = page.route === ROUTES.timeline || page.route.startsWith(`${ROUTES.timeline}/`);
 
     setProgressView(isProgressRoute);
-    setCollectionsView(isCollectionsRoute);
     setPageRoute(page.route);
     setRouteDetail(detail);
     setRouteNotFound(route === ROUTES.notFound);
@@ -449,7 +442,6 @@ export default function App() {
       setTimelineEntries(nextData.timelineEntries);
       setMonthlyRecaps(nextData.monthlyRecaps);
       setMonthlyHighlightStyles(nextData.monthlyHighlightStyles);
-      setPacks(nextData.packs);
       setDemons(nextData.demons);
       setDemonListError("");
       setConnectionIssue("");
@@ -681,7 +673,7 @@ export default function App() {
   }, [demons, query, device, difficulty, segment, yearView, futureListIds, durationSort, levelIdSort, tierFilter, progressCategory]);
 
   const selected = useMemo(() => {
-    if (!routeDetail || routeDetail.type === "collection") return null;
+    if (!routeDetail) return null;
     const matchingDemon = demons.find(demon => String(demon.id || "") === String(routeDetail.id || ""));
     if (routeDetail.type === "progress" && matchingDemon && !isInProgressDemon(matchingDemon)) return null;
     return matchingDemon || null;
@@ -692,12 +684,10 @@ export default function App() {
   const detailBackLabel = progressView ? "Back to Progress Tracker"
     : timelineView ? "Back to Timeline"
     : statisticsView ? "Back to Statistics"
-    : collectionsView ? "Back to Collections"
     : "Back to Demon List";
 
   const detailRouteMissing = Boolean(
     routeDetail &&
-    routeDetail.type !== "collection" &&
     ["live", "mock", "error"].includes(source) &&
     !selected
   );
@@ -747,11 +737,6 @@ export default function App() {
     }
     const returnTo = `${window.location.pathname}${window.location.search}`;
     navigateTo(`${ROUTES.progress}/${encodeURIComponent(demon.id)}`, { state: { returnTo } });
-  }
-
-  function openPackDetail(pack) {
-    const returnTo = `${window.location.pathname}${window.location.search}`;
-    navigateTo(`${ROUTES.collections}/${encodeURIComponent(packSlug(pack))}`, { state: { returnTo } });
   }
 
   function closeRouteDetail(fallbackRoute) {
@@ -896,7 +881,7 @@ export default function App() {
   }
 
   return (
-    <div className={`app ${timelineView ? "timeline-app" : ""} ${collectionsView ? "collections-app" : ""} ${statisticsView ? "statistics-app" : ""} ${finderView ? "finder-app" : ""}`}>
+    <div className={`app ${timelineView ? "timeline-app" : ""} ${statisticsView ? "statistics-app" : ""} ${finderView ? "finder-app" : ""}`}>
       {snowEnabled && <ChristmasSnow />}
       {isNewYearTheme && fireworksEnabled && <NewYearFireworks />}
       {isGothicTheme && mistEnabled && <div className="gothic-mist" aria-hidden="true" />}
@@ -906,13 +891,11 @@ export default function App() {
           onSnowChange={enabled => changeEffectPreference(SNOW_PREFERENCE_KEY, setSnowEnabled, enabled)}
           themeEffect={themeEffect}
           progressView={progressView}
-          collectionsView={collectionsView}
           statisticsView={statisticsView}
           finderView={finderView}
           timelineView={timelineView}
           onOpenList={() => navigateTo(ROUTES.home)}
           onOpenProgress={() => navigateTo(progressView ? ROUTES.home : ROUTES.progress)}
-          onOpenCollections={() => navigateTo(collectionsView ? ROUTES.home : ROUTES.collections)}
           onOpenStatistics={isDesktopView ? () => navigateTo(statisticsView ? ROUTES.home : ROUTES.statistics) : undefined}
           onOpenFinder={() => navigateTo(finderView ? ROUTES.home : ROUTES.finder)}
           onOpenTimeline={() => {
@@ -929,16 +912,6 @@ export default function App() {
             ? "This demon may have been removed, or this shared link contains an invalid level ID."
             : "This shared link is invalid or the page is no longer available."}
           onBack={() => closeRouteDetail(routeDetail?.type === "progress" ? ROUTES.progress : ROUTES.home)}
-        />
-      ) : collectionsView ? (
-        <CollectionsPage
-          demons={demons}
-          packs={packs}
-          selectedPackSlug={parseDetailRoute(pageRoute)?.slug || ""}
-          demonDetailOpen={Boolean(selected)}
-          dataReady={["live", "mock", "error"].includes(source)}
-          onOpenPack={openPackDetail}
-          onClosePack={() => closeRouteDetail(ROUTES.collections)}
         />
       ) : statisticsView ? (
         <StatisticsPage statistics={statistics} onSelectDemon={openDemonDetail} />
