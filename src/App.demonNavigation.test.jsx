@@ -91,6 +91,47 @@ it("opens a shareable progress history and returns through the originating card 
   expect(card).toBeInTheDocument();
 });
 
+it.each([true, false])("opens the tracker chart and respects the saved attempt breakdown (%s)", async hasBreakdown => {
+  const savedCounts = { original: 1273, practice: 27, copies: 989 };
+  const trackedDemon = { ...demons[2], name: "Broken Signal", progressPercent: 82, attempts: hasBreakdown ? 2262 : 2263 };
+  const mockRequest = requestJson.getMockImplementation();
+  requestJson.mockImplementation(async (url, options) => {
+    const view = new URL(url).searchParams.get("view");
+    if (view === "progress-history") return { entries: [
+      { recordedAt: "2026-12-18T12:00:00Z", event: "PROGRESS", progressPercent: 82, attempts: 2262, progressCategory: "ON HOLD", attemptBreakdown: savedCounts },
+      { recordedAt: "2026-12-17T12:00:00Z", event: "BASELINE", progressPercent: 61, attempts: 1954, progressCategory: "ON HOLD" }
+    ] };
+    if (view) return mockRequest(url, options);
+    return { demons: [trackedDemon] };
+  });
+  window.history.replaceState({}, "", "/progress?status=On%20Hold");
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: /Broken Signal/ }));
+
+  const detail = screen.getByRole("dialog", { name: "Broken Signal" });
+  expect(window.location.pathname).toBe("/progress/345");
+  const chart = within(detail).getByRole("region", { name: "Progress over time" });
+  expect(await within(chart).findByRole("img", { name: /from 61% to 82%/ })).toBeVisible();
+  fireEvent.change(within(chart).getByRole("combobox", { name: "History update" }), { target: { value: "0" } });
+  expect(within(chart).getByText("1.954 total")).toBeVisible();
+
+  const attempts = within(detail).getByRole("region", { name: "Attempt Breakdown" });
+  if (hasBreakdown) {
+    expect(within(attempts).getByText("1.246")).toBeVisible();
+    expect(within(attempts).getByText("27")).toBeVisible();
+    expect(within(attempts).getByText("989")).toBeVisible();
+  } else {
+    expect(within(attempts).getByText("2.263")).toBeVisible();
+    expect(within(attempts).getByText("Only the total was recorded.")).toBeVisible();
+  }
+
+  const history = within(detail).getByText("Progress History").closest("details");
+  expect(history).not.toHaveAttribute("open");
+  fireEvent.click(history.querySelector("summary"));
+  expect(history).toHaveAttribute("open");
+  expect(within(history).getByText("61% → 82%")).toBeVisible();
+});
+
 it("keeps the Timeline month mounted and suspends month shortcuts while a card is open", async () => {
   window.history.replaceState({}, "", "/timeline/2025/june");
   render(<App />);

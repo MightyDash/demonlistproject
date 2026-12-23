@@ -940,7 +940,7 @@ export default function App() {
       ) : demonListContent}
 
       {selected && routeDetail?.type === "progress" ? (
-        <ProgressDemonDetail demon={selected} onClose={() => closeRouteDetail(ROUTES.progress)} />
+        <ProgressDemonDetail key={selected.id} demon={selected} onClose={() => closeRouteDetail(ROUTES.progress)} />
       ) : selected && routeDetail?.type === "demon-history" ? (
         <ProgressDemonDetail key={selected.id} demon={selected} historyOnly onClose={() => closeDemonHistory(selected)} />
       ) : selected && (

@@ -1,19 +1,32 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { CalendarDays, Clock3, Gamepad2, History, RefreshCw, X } from "lucide-react";
+import { ChevronDown, History, RefreshCw, X } from "lucide-react";
 import { formatNumber } from "../demonUtils.js";
 import { buildProgressTimeline, formatProgressHistoryDate, progressCategoryLabel } from "../progressHistoryUtils.js";
 import { useProgressHistory } from "../useProgressHistory.js";
+import { ProgressHistoryChart } from "./ProgressHistoryChart.jsx";
 
 function categoryClass(value) {
   return String(value || "IN PROGRESS").toLowerCase().replaceAll(" ", "-");
+}
+
+function matchingAttemptCounts(breakdown, total) {
+  if (!breakdown) return null;
+  const { original, practice, copies } = breakdown;
+  if (![original, practice, copies].every(count => Number.isSafeInteger(count) && count >= 0)
+    || practice > original || original + copies !== total) return null;
+
+  return [
+    { key: "normal", label: "Normal", count: original - practice },
+    { key: "practice", label: "Practice", count: practice },
+    { key: "copies", label: "Startpos Copy", count: copies }
+  ];
 }
 
 export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
   const { entries, loading, error, retry } = useProgressHistory(demon.id, true);
   const backButton = useRef(null);
   const category = String(demon.status === "COMPLETED" ? "COMPLETED" : demon.progressCategory || "IN PROGRESS").toUpperCase();
-  const showProgress = category !== "DROPPED";
-  const progress = Math.max(0, Math.min(100, Number(demon.progressPercent || 0)));
+  const currentProgress = Math.max(0, Math.min(100, Number(demon.progressPercent) || 0));
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -28,8 +41,23 @@ export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
   }, [historyOnly]);
 
   const timeline = useMemo(() => buildProgressTimeline(entries, historyOnly ? undefined : demon), [entries, demon, historyOnly]);
-  const latestRecorded = timeline.find(entry => entry.recordedAt);
-  const latestChange = timeline[0]?.progressDelta || 0;
+  const latestRecorded = timeline.find(entry => entry.event !== "CURRENT");
+  const attemptCounts = matchingAttemptCounts(demon.attemptBreakdown, demon.attempts)
+    ?? matchingAttemptCounts(latestRecorded?.attemptBreakdown, demon.attempts);
+  const historyStatus = loading ? (
+    <div className="progress-detail-loading"><span />Loading progress history…</div>
+  ) : error ? (
+    <div className="progress-detail-error"><p>{error}</p><button onClick={retry} type="button"><RefreshCw size={17} />Try again</button></div>
+  ) : null;
+  const historyTitle = (
+    <>
+      <History aria-hidden="true" />
+      <span>Progress History</span>
+      {!historyStatus && <small>{timeline.length} {timeline.length === 1 ? "update" : "updates"}</small>}
+    </>
+  );
+  const HistoryPanel = historyOnly ? "section" : "details";
+  const HistoryHeading = historyOnly ? "div" : "summary";
 
   return (
     <div className="progress-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="progress-detail-title" onMouseDown={event => event.target === event.currentTarget && onClose?.()}>
@@ -45,38 +73,50 @@ export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
           </div>
         </header>
 
-        {!historyOnly && <section className="progress-detail-current">
-          {demon.thumbnail && <img className="progress-detail-thumbnail" src={demon.thumbnail} alt="" />}
-          <span className="progress-detail-current-shade" aria-hidden="true" />
-          <div className="progress-detail-current-content">
-            <div className="progress-detail-current-heading">
-              <span>{showProgress ? "Current progress" : "Saved attempt data"}</span>
-              {showProgress && latestChange > 0 && <b>+{latestChange}% since last update</b>}
-            </div>
-
-            {showProgress && (
-              <div className="progress-detail-percentage">
-                <strong>{progress}%</strong>
-                <span className="progress-detail-meter" aria-label={`Current progress ${progress}%`}><i style={{ width: `${progress}%` }} /></span>
+        {!historyOnly && (
+          <div className="progress-detail-overview">
+            <section className="progress-detail-panel" aria-labelledby="progress-chart-title">
+              <div className="progress-chart-heading">
+                <h3 id="progress-chart-title">Progress over time</h3>
+                {category !== "DROPPED" && <span>{currentProgress}% current</span>}
               </div>
-            )}
-
-            <div className="progress-detail-facts">
-              <div><Gamepad2 aria-hidden="true" /><span><strong>{formatNumber(demon.attempts)}</strong><small>Total attempts</small></span></div>
-              <div><CalendarDays aria-hidden="true" /><span><strong>{latestRecorded ? formatProgressHistoryDate(latestRecorded.recordedAt) : "Not recorded"}</strong><small>Last updated</small></span></div>
-              <div><Clock3 aria-hidden="true" /><span><strong>{demon.difficulty || "Unknown"}</strong><small>Difficulty</small></span></div>
-            </div>
+              {historyStatus || <ProgressHistoryChart timeline={timeline} />}
+            </section>
+            <section className="progress-detail-panel" aria-labelledby="progress-attempt-title">
+              <h3 id="progress-attempt-title">Attempt Breakdown</h3>
+              <p className="progress-attempt-total"><strong>{formatNumber(demon.attempts)}</strong> total attempts</p>
+              {attemptCounts ? (
+                <>
+                  {demon.attempts > 0 && (
+                    <div className="progress-attempt-bar" aria-hidden="true">
+                      {attemptCounts.map(({ key, count }) => <span key={key} data-kind={key} style={{ flexGrow: count }} />)}
+                    </div>
+                  )}
+                  <dl className="progress-attempt-counts">
+                    {attemptCounts.map(({ key, label, count }) => (
+                      <div key={key}>
+                        <dt><span data-kind={key} aria-hidden="true" />{label}</dt>
+                        <dd>{formatNumber(count)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              ) : (
+                <p className="progress-attempt-note">
+                  {loading ? "Loading attempt breakdown…" : error ? "Attempt breakdown unavailable." : "Only the total was recorded."}
+                </p>
+              )}
+              {demon.difficulty && <p className="progress-attempt-note">{demon.difficulty}</p>}
+            </section>
           </div>
-        </section>}
+        )}
 
-        <section className="progress-detail-history">
-          <div className="progress-detail-section-title"><History aria-hidden="true" /><div><span>Progress History</span><small>{timeline.length} {timeline.length === 1 ? "update" : "updates"}</small></div></div>
-
-          {loading ? (
-            <div className="progress-detail-loading"><span />Loading progress history…</div>
-          ) : error ? (
-            <div className="progress-detail-error"><p>{error}</p><button onClick={retry} type="button"><RefreshCw size={17} />Try again</button></div>
-          ) : (
+        <HistoryPanel className="progress-detail-history">
+          <HistoryHeading className="progress-detail-section-title">
+            {historyTitle}
+            {!historyOnly && <ChevronDown className="progress-history-chevron" aria-hidden="true" />}
+          </HistoryHeading>
+          {historyStatus || (
             <div className="progress-history-timeline">
               {timeline.length === 0 && <p>No progress updates recorded.</p>}
               {timeline.map((entry, index) => {
@@ -109,7 +149,7 @@ export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
               })}
             </div>
           )}
-        </section>
+        </HistoryPanel>
       </article>
     </div>
   );

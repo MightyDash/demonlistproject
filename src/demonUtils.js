@@ -32,6 +32,7 @@ export function normalizeDemon(row) {
     id,
     difficulty: row.difficulty ?? row.Difficulty ?? "",
     attempts: Number(row.attempts ?? row.Attempts ?? 0),
+    attemptBreakdown: row.attemptBreakdown ?? null,
     year: dateYear,
     date: dateLabel,
     dateYear,
