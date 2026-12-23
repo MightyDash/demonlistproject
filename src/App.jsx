@@ -37,7 +37,6 @@ const DESKTOP_MEDIA_QUERY = "(min-width: 981px)";
 const DESKTOP_LIST_VIEW_KEY = "moiks_demon_list_desktop_view";
 const SNOW_PREFERENCE_KEY = "moiks_demon_list_snow";
 const FIREWORKS_PREFERENCE_KEY = "moiks_demon_list_fireworks";
-const MIST_PREFERENCE_KEY = "moiks_demon_list_mist";
 const MOBILE_DEMON_BATCH_SIZE = 24;
 
 function initialConnectionIssue() {
@@ -152,7 +151,6 @@ export default function App() {
   const [desktopListView, setDesktopListView] = useState(readDesktopListView);
   const [snowEnabled, setSnowEnabled] = useState(() => readEffectPreference(SNOW_PREFERENCE_KEY));
   const [fireworksEnabled, setFireworksEnabled] = useState(() => readEffectPreference(FIREWORKS_PREFERENCE_KEY));
-  const [mistEnabled, setMistEnabled] = useState(() => readEffectPreference(MIST_PREFERENCE_KEY));
   const viewMode = !isDesktopView || yearView === "progress" || (yearView === "future" && desktopListView === "sheet")
     ? "banner"
     : desktopListView;
@@ -353,9 +351,6 @@ export default function App() {
       }
       if (event.key === FIREWORKS_PREFERENCE_KEY || event.key === null) {
         setFireworksEnabled(readEffectPreference(FIREWORKS_PREFERENCE_KEY));
-      }
-      if (event.key === MIST_PREFERENCE_KEY || event.key === null) {
-        setMistEnabled(readEffectPreference(MIST_PREFERENCE_KEY));
       }
     }
 
@@ -863,28 +858,16 @@ export default function App() {
   );
 
   const isNewYearTheme = themeSlug === "new-year";
-  const isGothicTheme = themeSlug === "gothic";
-  let themeEffect;
-  if (isNewYearTheme) {
-    themeEffect = {
-      label: "Fireworks",
-      enabled: fireworksEnabled,
-      onChange: enabled => changeEffectPreference(FIREWORKS_PREFERENCE_KEY, setFireworksEnabled, enabled)
-    };
-  }
-  if (isGothicTheme) {
-    themeEffect = {
-      label: "Mist",
-      enabled: mistEnabled,
-      onChange: enabled => changeEffectPreference(MIST_PREFERENCE_KEY, setMistEnabled, enabled)
-    };
-  }
+  const themeEffect = isNewYearTheme ? {
+    label: "Fireworks",
+    enabled: fireworksEnabled,
+    onChange: enabled => changeEffectPreference(FIREWORKS_PREFERENCE_KEY, setFireworksEnabled, enabled)
+  } : undefined;
 
   return (
     <div className={`app ${timelineView ? "timeline-app" : ""} ${statisticsView ? "statistics-app" : ""} ${finderView ? "finder-app" : ""}`}>
       {snowEnabled && <ChristmasSnow />}
       {isNewYearTheme && fireworksEnabled && <NewYearFireworks />}
-      {isGothicTheme && mistEnabled && <div className="gothic-mist" aria-hidden="true" />}
       <AppHeader
           source={source}
           snowEnabled={snowEnabled}

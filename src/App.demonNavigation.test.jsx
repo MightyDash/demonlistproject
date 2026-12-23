@@ -401,27 +401,38 @@ it("toggles Christmas snow and remembers the preference across visits", () => {
   expect(reopened.container.querySelector(".christmas-snow")).toBeInTheDocument();
 });
 
-it.each([
-  ["New Year", "new-year", "Fireworks", ".new-year-fireworks"],
-  ["Gothic", "gothic", "Mist", ".gothic-mist"]
-])("applies %s and remembers its effect preference", async (theme, slug, label, selector) => {
-  requestJson.mockResolvedValue({ demons, latestDemon: "Flurry", siteTheme: theme });
+it("applies New Year and remembers the fireworks preference", async () => {
+  requestJson.mockResolvedValue({ demons, latestDemon: "Flurry", siteTheme: "New Year" });
   try {
     const view = render(<App />);
-    const effect = await screen.findByRole("switch", { name: label });
-    expect(document.documentElement).toHaveAttribute("data-theme", slug);
-    expect(window.localStorage.getItem("site_theme")).toBe(theme);
+    const effect = await screen.findByRole("switch", { name: "Fireworks" });
+    expect(document.documentElement).toHaveAttribute("data-theme", "new-year");
+    expect(window.localStorage.getItem("site_theme")).toBe("New Year");
     expect(effect).toBeChecked();
-    expect(view.container.querySelector(selector)).toBeInTheDocument();
+    expect(view.container.querySelector(".new-year-fireworks")).toBeInTheDocument();
 
     fireEvent.click(effect);
-    expect(view.container.querySelector(selector)).not.toBeInTheDocument();
+    expect(view.container.querySelector(".new-year-fireworks")).not.toBeInTheDocument();
     view.unmount();
 
     const reopened = render(<App />);
-    expect(await screen.findByRole("switch", { name: label })).not.toBeChecked();
-    expect(reopened.container.querySelector(selector)).not.toBeInTheDocument();
+    expect(await screen.findByRole("switch", { name: "Fireworks" })).not.toBeChecked();
+    expect(reopened.container.querySelector(".new-year-fireworks")).not.toBeInTheDocument();
     reopened.unmount();
+  } finally {
+    delete document.documentElement.dataset.theme;
+  }
+});
+
+it("ignores an old mist preference when applying Gothic", async () => {
+  window.localStorage.setItem("moiks_demon_list_mist", "on");
+  requestJson.mockResolvedValue({ demons, latestDemon: "Flurry", siteTheme: "Gothic" });
+  try {
+    const view = render(<App />);
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "gothic"));
+    expect(screen.queryByRole("switch", { name: "Mist" })).not.toBeInTheDocument();
+    expect(view.container.querySelector(".gothic-mist")).not.toBeInTheDocument();
+    view.unmount();
   } finally {
     delete document.documentElement.dataset.theme;
   }

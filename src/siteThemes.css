@@ -191,22 +191,13 @@
   box-shadow: none;
 }
 
-:root[data-theme="gothic"] .observatory-brand > span:last-child,
-:root[data-theme="gothic"] .demon-filter-heading h2 {
+:root[data-theme="gothic"] .observatory-brand > span:last-child {
   font-family: "UnifrakturMaguntia", Georgia, serif;
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
-}
-
-:root[data-theme="gothic"] .observatory-brand > span:last-child {
   font-size: clamp(1.05rem, 1.15vw, 1.4rem);
   line-height: 1.15;
-}
-
-:root[data-theme="gothic"] .demon-filter-heading h2 {
-  font-size: clamp(1.75rem, 2.45vw, 2.65rem);
-  line-height: 1.1;
 }
 
 :root[data-theme="gothic"] :is(.demon-filter-heading, .demon-filter-footer) {
@@ -240,67 +231,6 @@
 :root[data-theme="gothic"] :is(.observatory-nav button.active, .demon-filter-panel button[aria-pressed="true"], .demon-filter-panel button.demon-mobile-filter-done) {
   background: rgb(var(--site-accent-deep));
   color: rgb(var(--site-text));
-}
-
-:root[data-theme="gothic"] :is(.banner-thumb, .demon-grid-thumbnail img, .progress-tracker-card img, .demon-detail-modal .modal-cover img) {
-  filter: grayscale(1) contrast(1.12) !important;
-}
-
-:root[data-theme="gothic"] .gothic-mist {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.gothic-mist::before,
-.gothic-mist::after {
-  position: absolute;
-  inset-inline: -20%;
-  inset-block-end: 0;
-  height: 42%;
-  content: "";
-  background:
-    radial-gradient(ellipse at 30% 67%, rgba(var(--site-secondary-strong), .52), transparent 54%),
-    radial-gradient(ellipse at 73% 80%, rgba(var(--site-secondary-bright), .18), transparent 55%);
-}
-
-.gothic-mist::after {
-  inset-block-end: 19%;
-  height: 30%;
-  opacity: .65;
-  background: radial-gradient(ellipse at 65% 58%, rgba(var(--site-secondary-strong), .44), transparent 62%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .gothic-mist::before {
-    animation: gothic-mist-drift 43s ease-in-out infinite alternate;
-  }
-
-  .gothic-mist::after {
-    animation: gothic-mist-drift 57s -22s ease-in-out infinite alternate-reverse;
-  }
-}
-
-@media (max-width: 760px) {
-  .gothic-mist {
-    opacity: .55;
-  }
-
-  .gothic-mist::before {
-    height: 24%;
-  }
-
-  .gothic-mist::after {
-    inset-block-end: 11%;
-    height: 15%;
-  }
-}
-
-@keyframes gothic-mist-drift {
-  from { transform: translateX(-8%); }
-  to { transform: translateX(8%); }
 }
 
 :root:is(
