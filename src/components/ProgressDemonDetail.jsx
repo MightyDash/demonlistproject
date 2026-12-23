@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { ChevronDown, History, RefreshCw, X } from "lucide-react";
-import { formatNumber } from "../demonUtils.js";
+import { History, RefreshCw, X } from "lucide-react";
+import { formatNumber, isInProgressDemon } from "../demonUtils.js";
 import { buildProgressTimeline, formatProgressHistoryDate, progressCategoryLabel } from "../progressHistoryUtils.js";
 import { useProgressHistory } from "../useProgressHistory.js";
 import { ProgressHistoryChart } from "./ProgressHistoryChart.jsx";
@@ -25,6 +25,7 @@ function matchingAttemptCounts(breakdown, total) {
 export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
   const { entries, loading, error, retry } = useProgressHistory(demon.id, true);
   const backButton = useRef(null);
+  const showHistoryList = historyOnly && !isInProgressDemon(demon);
   const category = String(demon.status === "COMPLETED" ? "COMPLETED" : demon.progressCategory || "IN PROGRESS").toUpperCase();
   const currentProgress = Math.max(0, Math.min(100, Number(demon.progressPercent) || 0));
 
@@ -40,7 +41,7 @@ export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
     if (historyOnly) backButton.current?.focus();
   }, [historyOnly]);
 
-  const timeline = useMemo(() => buildProgressTimeline(entries, historyOnly ? undefined : demon), [entries, demon, historyOnly]);
+  const timeline = useMemo(() => buildProgressTimeline(entries, showHistoryList ? undefined : demon), [entries, demon, showHistoryList]);
   const latestRecorded = timeline.find(entry => entry.event !== "CURRENT");
   const attemptCounts = matchingAttemptCounts(demon.attemptBreakdown, demon.attempts)
     ?? matchingAttemptCounts(latestRecorded?.attemptBreakdown, demon.attempts);
@@ -49,15 +50,6 @@ export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
   ) : error ? (
     <div className="progress-detail-error"><p>{error}</p><button onClick={retry} type="button"><RefreshCw size={17} />Try again</button></div>
   ) : null;
-  const historyTitle = (
-    <>
-      <History aria-hidden="true" />
-      <span>Progress History</span>
-      {!historyStatus && <small>{timeline.length} {timeline.length === 1 ? "update" : "updates"}</small>}
-    </>
-  );
-  const HistoryPanel = historyOnly ? "section" : "details";
-  const HistoryHeading = historyOnly ? "div" : "summary";
 
   return (
     <div className="progress-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="progress-detail-title" onMouseDown={event => event.target === event.currentTarget && onClose?.()}>
@@ -73,7 +65,7 @@ export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
           </div>
         </header>
 
-        {!historyOnly && (
+        {!showHistoryList && (
           <div className="progress-detail-overview">
             <section className="progress-detail-panel" aria-labelledby="progress-chart-title">
               <div className="progress-chart-heading">
@@ -111,11 +103,12 @@ export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
           </div>
         )}
 
-        <HistoryPanel className="progress-detail-history">
-          <HistoryHeading className="progress-detail-section-title">
-            {historyTitle}
-            {!historyOnly && <ChevronDown className="progress-history-chevron" aria-hidden="true" />}
-          </HistoryHeading>
+        {showHistoryList && <section className="progress-detail-history">
+          <div className="progress-detail-section-title">
+            <History aria-hidden="true" />
+            <span>Progress History</span>
+            {!historyStatus && <small>{timeline.length} {timeline.length === 1 ? "update" : "updates"}</small>}
+          </div>
           {historyStatus || (
             <div className="progress-history-timeline">
               {timeline.length === 0 && <p>No progress updates recorded.</p>}
@@ -149,7 +142,7 @@ export function ProgressDemonDetail({ demon, onClose, historyOnly = false }) {
               })}
             </div>
           )}
-        </HistoryPanel>
+        </section>}
       </article>
     </div>
   );

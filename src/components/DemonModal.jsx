@@ -8,7 +8,7 @@ import {
   Search,
   X
 } from "lucide-react";
-import { formatNumber, formatTier, getDemonYouTubeSearchUrl } from "../demonUtils.js";
+import { formatNumber, formatTier, getDemonYouTubeSearchUrl, isInProgressDemon } from "../demonUtils.js";
 import { levelContextById } from "../levelContext.js";
 import { buildProgressTimeline, formatProgressHistoryDate, progressCategoryLabel } from "../progressHistoryUtils.js";
 import { useProgressHistory } from "../useProgressHistory.js";
@@ -239,18 +239,20 @@ export function DemonModal({
               </div>
             </section>
 
-            <section className="modal-info-card history-card">
-              <h3><Clock3 size={22} /> Level history</h3>
-              {demon.wasTracked && demon.id ? (
-                <TrackedLevelHistory key={demon.id} levelId={demon.id} onViewProgress={onViewProgress} />
-              ) : (
-                <div className="history-mini-list">
-                  <span><b>Latest</b> Stats updated</span>
-                  <span><b>{demon.date || demon.year || "Unknown"}</b> Added to list</span>
-                  <span><b>{formatTier(demon.tier)}</b> Current tier</span>
-                </div>
-              )}
-            </section>
+            {!isInProgressDemon(demon) && (
+              <section className="modal-info-card history-card">
+                <h3><Clock3 size={22} /> Level history</h3>
+                {demon.wasTracked && demon.id ? (
+                  <TrackedLevelHistory key={demon.id} levelId={demon.id} onViewProgress={onViewProgress} />
+                ) : (
+                  <div className="history-mini-list">
+                    <span><b>Latest</b> Stats updated</span>
+                    <span><b>{demon.date || demon.year || "Unknown"}</b> Added to list</span>
+                    <span><b>{formatTier(demon.tier)}</b> Current tier</span>
+                  </div>
+                )}
+              </section>
+            )}
           </div>
         </div>
       </article>

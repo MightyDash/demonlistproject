@@ -1007,7 +1007,7 @@
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   align-items: start;
   gap: 16px;
-  margin: 0 28px;
+  margin: 0 28px 28px;
 }
 
 .progress-detail-panel {
@@ -1055,11 +1055,7 @@
 .progress-detail-history { margin: 16px 28px 28px; padding: 16px 22px; border: 1px solid var(--line); border-radius: 16px; background: rgba(var(--site-ink, 8, 11, 19), .58); }
 .progress-detail-section-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: rgb(var(--site-accent-pale, 216, 180, 254)); }
 .progress-detail-section-title > svg { flex: 0 0 20px; width: 20px; height: 20px; }
-summary.progress-detail-section-title { min-height: 26px; list-style: none; cursor: pointer; }
-summary.progress-detail-section-title::-webkit-details-marker { display: none; }
-.progress-detail-history[open] > summary, section.progress-detail-history > .progress-detail-section-title { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.progress-history-chevron { margin-inline-start: auto; }
-.progress-detail-history[open] .progress-history-chevron { transform: rotate(180deg); }
+.progress-detail-history > .progress-detail-section-title { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .progress-detail-section-title span { font-size: 1.15rem; font-weight: 950; letter-spacing: .055em; text-transform: uppercase; }
 .progress-detail-section-title small { color: var(--muted); }
 
@@ -1092,7 +1088,7 @@ summary.progress-detail-section-title::-webkit-details-marker { display: none; }
   .progress-detail-title-row { align-items: start; flex-wrap: wrap; gap: 10px; }
   .progress-detail-title-row h2 { font-size: clamp(1.8rem, 8vw, 3.3rem); }
   .progress-detail-status { padding: 8px 9px; font-size: .62rem; }
-  .progress-detail-overview { grid-template-columns: minmax(0, 1fr); margin: 0 14px; }
+  .progress-detail-overview { grid-template-columns: minmax(0, 1fr); margin: 0 14px 24px; }
   .progress-detail-history { margin: 16px 14px 24px; padding: 14px; }
   .progress-detail-section-title span { font-size: .96rem; }
   .progress-history-timeline { padding-left: 29px; }
@@ -3380,6 +3376,8 @@ h1 {
   color: var(--text);
   cursor: default;
 }
+
+.modal-detail-layout > .overview-card:only-child { grid-column: 1 / -1; }
 
 .modal-info-card {
   border: 1px solid var(--line);

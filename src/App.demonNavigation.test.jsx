@@ -81,6 +81,7 @@ it("opens a shareable progress history and returns through the originating card 
   fireEvent.click(await screen.findByRole("button", { name: "View Progress" }));
   expect(window.location.pathname).toBe("/demon/4706930/progress");
   expect(await screen.findByText("4 updates")).toBeVisible();
+  expect(screen.getByText("Progress History")).toBeVisible();
   expect(card).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Back to Demon Card" }));
@@ -125,11 +126,17 @@ it.each([true, false])("opens the tracker chart and respects the saved attempt b
     expect(within(attempts).getByText("Only the total was recorded.")).toBeVisible();
   }
 
-  const history = within(detail).getByText("Progress History").closest("details");
-  expect(history).not.toHaveAttribute("open");
-  fireEvent.click(history.querySelector("summary"));
-  expect(history).toHaveAttribute("open");
-  expect(within(history).getByText("61% → 82%")).toBeVisible();
+  expect(within(detail).queryByText("Progress History")).not.toBeInTheDocument();
+});
+
+it("shows the chart on a shared history link for a demon in progress", async () => {
+  window.history.replaceState({}, "", "/demon/345/progress");
+  render(<App />);
+  const detail = await screen.findByRole("dialog", { name: "Still tracking" });
+  expect(await within(detail).findByRole("img", { name: /from 45% to 45%/ })).toBeVisible();
+  expect(within(detail).queryByText("Progress History")).not.toBeInTheDocument();
+  fireEvent.click(within(detail).getByRole("button", { name: "Back to Demon Card" }));
+  expect(screen.queryByRole("heading", { name: "Level history" })).not.toBeInTheDocument();
 });
 
 it("keeps the Timeline month mounted and suspends month shortcuts while a card is open", async () => {
