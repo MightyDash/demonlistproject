@@ -139,47 +139,111 @@
   color: rgb(var(--site-secondary-bright));
 }
 
+@font-face {
+  font-family: "UnifrakturMaguntia";
+  src: url("./assets/fonts/UnifrakturMaguntia-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
 :root[data-theme="gothic"] {
-  --site-ink: 11, 9, 16;
-  --site-base: 11, 9, 16;
-  --site-surface: 20, 25, 37;
-  --site-raised: 33, 25, 41;
-  --site-line: 92, 75, 103;
-  --site-muted: 179, 167, 190;
-  --site-soft-text: 215, 203, 222;
-  --site-text: 244, 237, 247;
-  --site-accent-deep: 56, 20, 37;
-  --site-accent-strong: 158, 83, 117;
-  --site-accent-bright: 203, 141, 171;
-  --site-accent-pale: 230, 186, 208;
-  --site-secondary-deep: 33, 25, 41;
-  --site-secondary-strong: 123, 108, 146;
-  --site-secondary-bright: 173, 156, 196;
-  --site-secondary-pale: 221, 207, 238;
+  --site-ink: 5, 4, 7;
+  --site-base: 8, 7, 11;
+  --site-surface: 17, 15, 23;
+  --site-raised: 35, 32, 43;
+  --site-line: 103, 99, 112;
+  --site-muted: 175, 171, 183;
+  --site-soft-text: 218, 215, 225;
+  --site-text: 245, 244, 248;
+  --site-accent-deep: 43, 40, 50;
+  --site-accent-strong: 153, 150, 162;
+  --site-accent-bright: 207, 204, 215;
+  --site-accent-pale: 239, 237, 244;
+  --site-secondary-deep: 32, 28, 43;
+  --site-secondary-strong: 92, 79, 116;
+  --site-secondary-bright: 185, 178, 200;
+  --site-secondary-pale: 226, 221, 236;
+  --gothic-rule: rgba(var(--site-line), .58);
 }
 
 :root[data-theme="gothic"] :is(.observatory-sidebar, .banner-card, .demon-grid-item) {
-  border-color: rgb(var(--site-raised)) !important;
+  border-color: var(--gothic-rule) !important;
+}
+
+:root[data-theme="gothic"] :is(.banner-card, .demon-grid-item, .demon-filter-panel, .observatory-nav button) {
+  border-radius: 9px !important;
+  corner-shape: bevel;
+}
+
+:root[data-theme="gothic"] :is(.banner-card, .demon-grid-item):is(:hover, :focus-visible) {
+  border-color: rgb(var(--site-accent-bright)) !important;
 }
 
 :root[data-theme="gothic"] .observatory-sidebar {
-  background: rgb(var(--site-raised));
+  background: rgb(var(--site-ink));
 }
 
 :root[data-theme="gothic"] .observatory-brand-mark {
-  border-color: rgb(var(--site-line));
-  background: linear-gradient(145deg, rgb(var(--site-accent-deep)), rgb(var(--site-ink)));
+  border-color: var(--gothic-rule);
+  border-radius: 9px;
+  corner-shape: bevel;
+  background: rgb(var(--site-surface));
   color: rgb(var(--site-text));
   box-shadow: none;
 }
 
-:root[data-theme="gothic"] :is(.demon-filter-panel, .demon-mobile-filter-sheet, .demon-filter-search input) {
+:root[data-theme="gothic"] .observatory-brand > span:last-child,
+:root[data-theme="gothic"] .demon-filter-heading h2 {
+  font-family: "UnifrakturMaguntia", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:root[data-theme="gothic"] .observatory-brand > span:last-child {
+  font-size: clamp(1.05rem, 1.15vw, 1.4rem);
+  line-height: 1.15;
+}
+
+:root[data-theme="gothic"] .demon-filter-heading h2 {
+  font-size: clamp(1.75rem, 2.45vw, 2.65rem);
+  line-height: 1.1;
+}
+
+:root[data-theme="gothic"] :is(.demon-filter-heading, .demon-filter-footer) {
+  position: relative;
+  border-color: var(--gothic-rule);
+}
+
+:root[data-theme="gothic"] :is(.demon-filter-heading, .demon-filter-footer)::after {
+  position: absolute;
+  inset-inline-start: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  background: rgb(var(--site-accent-bright));
+  content: "";
+  pointer-events: none;
+  transform: rotate(45deg);
+}
+
+:root[data-theme="gothic"] .demon-filter-heading::after { inset-block-end: -3px; }
+:root[data-theme="gothic"] .demon-filter-footer::after { inset-block-start: -3px; }
+
+:root[data-theme="gothic"] :is(.demon-filter-panel, .demon-mobile-filter-sheet, .demon-filter-search input, .demon-mobile-toolbar) {
   background: rgb(var(--site-surface));
+}
+
+:root[data-theme="gothic"] .demon-filter-panel :is(button, input, select) {
+  border-radius: 5px;
+  corner-shape: bevel;
 }
 
 :root[data-theme="gothic"] :is(.observatory-nav button.active, .demon-filter-panel button[aria-pressed="true"], .demon-filter-panel button.demon-mobile-filter-done) {
   background: rgb(var(--site-accent-deep));
   color: rgb(var(--site-text));
+}
+
+:root[data-theme="gothic"] :is(.banner-thumb, .demon-grid-thumbnail img, .progress-tracker-card img, .demon-detail-modal .modal-cover img) {
+  filter: grayscale(1) contrast(1.12) !important;
 }
 
 :root[data-theme="gothic"] .gothic-mist {
@@ -199,7 +263,7 @@
   content: "";
   background:
     radial-gradient(ellipse at 30% 67%, rgba(var(--site-secondary-strong), .52), transparent 54%),
-    radial-gradient(ellipse at 73% 80%, rgba(var(--site-accent-strong), .32), transparent 55%);
+    radial-gradient(ellipse at 73% 80%, rgba(var(--site-secondary-bright), .18), transparent 55%);
 }
 
 .gothic-mist::after {
